@@ -14,13 +14,13 @@ Sistema local (**Windows nativo, sin Docker ni WSL**) que transforma narracion l
 | Persistencia local en SQLite (proyectos, historial de versiones, `locked`, `stale`, backup en 1 archivo) | Implementado |
 | Regeneracion puntual de 1 toma sin alterar el resto de la secuencia | Implementado |
 | Exportacion a JSON validado, Markdown legible y CSV | Implementado |
-| UI local minimalista en FastAPI (`http://127.0.0.1:8765`, modo `--lan` mobile-first) | Implementado |
+| UI local minimalista en FastAPI (`http://127.0.0.1:8765`, modo `--lan` mobile-first, tema oscuro Cinema Studio, solapas por paso y lightbox) | Implementado |
 | Proveedor externo opcional `GeminiProvider` (`google-genai`, `store=False`, consentimiento explicito) | Implementado (Fase 7) |
 | Edicion avanzada, propuestas globales alternativas, comparador lado a lado, historial/restauracion y preferencias explicitas | Implementado (Fase 2) |
-| Gestor integrado de `llama-server` desde UI/CLI + acceso LAN y UI mobile-first | Implementado |
-| Compilador MiniMax H3 (`minimax_h3_singularity_v2` 480p + Lightx2v Fusion 8 Steps) + Flux 3 Klein 5.6B + Cola JSON | Implementado (Fase 4) |
-| Integracion headless con `X:\Wan2GP` (`--process`, `--dry-run`), turnos de GPU y vinculo `shot_id` <-> resultado | Implementado (Fase 5) |
-| Referencias visuales, storyboards, subida de imagenes y auto-vinculacion Flux 3 Klein 5.6B | Implementado (Fase 6) |
+| Gestor integrado de `llama-server` desde UI/CLI + acceso LAN + cierre automatico por Windows Job Object (`KILL_ON_JOB_CLOSE`) | Implementado |
+| Compilador MiniMax H3 (100% EN, selector 33B / Pruned 20B / Pruned PDD 20B, H3 Check, U2NET off) + Flux 3 Klein 5.6B (`<ref_image_0>` + `video_prompt_type="I"`) + `queue.zip` autocontenido | Implementado (Fase 4–6) |
+| Integracion headless con `X:\Wan2GP` (`--process`, `--dry-run`), turnos de GPU, cancelacion universal de tareas y reanudacion de colas | Implementado (Fase 5) |
+| Referencias visuales, First Frames y videos reproducibles en UI con aprobacion/desaprobacion y regeneracion masiva por nueva semilla | Implementado (Fase 6) |
 
 ## Inicio rapido (Windows)
 
@@ -29,8 +29,8 @@ cd X:\director
 uv sync --extra dev
 uv run pytest -v
 
-# Iniciar UI local:
-uv run director-virtual serve
+# Iniciar UI local (o usar iniciar_lan.bat para acceso desde celular en LAN):
+uv run director-virtual serve --lan
 # -> http://127.0.0.1:8765
 ```
 
@@ -38,6 +38,7 @@ Consulta [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md) para levantar `llama-ser
 
 ## Documentacion
 
+- [DESIGN.md](DESIGN.md) — Sistema de diseno visual (Obsidian / Cinema Studio, tema oscuro por defecto, tipografia y componentes).
 - [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md) — Instalacion, comandos exactos y comprobaciones en Windows.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Diagrama, modulos, responsabilidades y flujo de datos.
 - [docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md) — Contrato JSON `1.0` y reglas de validacion determinista.

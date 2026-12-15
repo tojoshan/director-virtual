@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 — 2026-12-15 (Studio UI, Coherencia H3/Flux 3, Aprobacion de Medios y Estabilidad Windows)
+
+### UI y flujo de trabajo
+- Rediseño **Obsidian / Cinema Studio** (tema oscuro por defecto con toggle claro/oscuro, `DESIGN.md`, `Plus Jakarta Sans` + `JetBrains Mono`, header y dock inferior flotantes).
+- Pantalla unica organizada en **4 solapas por paso** (*1. Guion y Direccion*, *2. Biblia y Refs*, *3. Tomas y Storyboard*, *4. Produccion Wan2GP*) con beats y tomas colapsables preservando estado abierto y scroll al actualizar.
+- **Cancelacion universal (`POST /api/jobs/{job_id}/cancel`)** con boton **Detener** siempre visible en la barra fija inferior para tareas de LLM, Flux 3 Klein y MiniMax H3.
+- **Toasts accesibles en top-layer** (`#toastRegion` con `popover="manual"`) siempre visibles sobre el dock inferior en cualquier posicion de scroll.
+- **Lightbox nativo (`<dialog>`)** para ampliar cualquier imagen de referencia / First Frame y reproducir/ampliar videos `.mp4` directamente en cada toma y galeria (`/api/media` con MIME explicito).
+- **Aprobacion/desaprobacion de First Frames y Videos** (`first_frame_status`, `video_status`) + botones **Regenerar FF no aprobados**, **Regenerar videos no aprobados**, **Regenerar todos los prompts H3** y autoguardado de ediciones antes de regenerar.
+
+### Compilador MiniMax H3, Flux 3 Klein 5.6B y estabilidad
+- **Selector de modelo MiniMax H3** (`minimax_h3_singularity_v2` 33B, `minimax_h3_singularity_v2_pruned` 20B y `minimax_h3_ref2va_pruned_pdd` 20B 8-step nativo sin LoRA extra), `remove_background_images_ref=0` (sin U2NET), `sliding_window_size=192` en 33B y reanudacion de colas omitiendo videos ya generados.
+- **Prompts MiniMax H3 100% en ingles** sin filtrar campos internos en espanol, mas validador `H3 Check`, `retention_mode` por entidad, `soundscape` por toma y coherencia espacial/direccional estricta en Etapa 4, Etapa 6 y First Frames.
+- **Flux 3 Klein 5.6B con referencias activas:** `video_prompt_type="I"` y `<ref_image_0>` para variantes de biblia (`CHAR-01_STATE` heredando `CHAR-01`) y First Frames, incluyendo `entity.name` y escala real arquitectonica para estructuras/vehiculos.
+- **Carpeta unificada por proyecto** (`out/<project_id>/{refs,first_frames,videos,jobs}`), empaquetado autocontenido **`queue.zip`** (con imagenes embebidas) y cierre automatico de `llama-server.exe` / `wgp.py` al cerrar el `.bat` mediante **Windows Job Object (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`)**.
+
 ## 0.6.0 — 2026-12-13 (Fase 6 — Referencias visuales, Storyboard y Flux 3 Klein 5.6B)
 
 ### Fase 6 (Referencias visuales)
