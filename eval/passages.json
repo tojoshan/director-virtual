@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "description": "Set inicial de 8 pasajes de prueba de Fase 0 (PRD v0.3, seccion 16.1 y 18).",
+  "passages": [
+    {
+      "id": "P01",
+      "category": "Espacio contemplativo (caso del astronauta)",
+      "tests": "Establecimiento, revelacion gradual, tono emocional.",
+      "text": "El astronauta esta en la puerta de su habitacion de nino, en la casa de sus padres, y se despide nostalgicamente."
+    },
+    {
+      "id": "P02",
+      "category": "Dialogo entre dos personajes",
+      "tests": "Eje de accion, contraplanos, direccion de mirada.",
+      "text": "En la mesa de la cocina, Elena deja la taza de cafe sin tocar y mira a Marcos. 'No hace falta que finjas que te vas a quedar', dice en voz baja. Marcos aparta la vista hacia la ventana empanada antes de responder: 'No estoy fingiendo, solo necesito dos dias'."
+    },
+    {
+      "id": "P03",
+      "category": "Accion fisica rapida",
+      "tests": "Fragmentacion en clips cortos, claridad espacial.",
+      "text": "Tomas salta el mostrador, derriba una pila de cajas, patina sobre el suelo mojado del callejon y logra cerrar la reja metalica justo antes de que el perro choque contra los barrotes."
+    },
+    {
+      "id": "P04",
+      "category": "Salto temporal o flashback",
+      "tests": "Marcado de cambio de tiempo, continuidad de biblia.",
+      "text": "Clara toca la cicatriz en su muneca bajo la luz fria del hospital. Veinte anos atras, bajo el sol de verano, esa misma mano se aferraba al manubrio oxidado de una bicicleta roja bajando una cuesta de tierra."
+    },
+    {
+      "id": "P05",
+      "category": "Monologo interior sin accion visible",
+      "tests": "Traduccion a imagenes sin inventar hechos.",
+      "text": "Sentado en el ultimo banco de la estacion vacia, Julian pensaba que todas las decisiones importantes de su vida habian ocurrido mientras el miraba hacia otro lado, convencido de que todavia habia tiempo."
+    },
+    {
+      "id": "P06",
+      "category": "Varios lugares en un solo parrafo",
+      "tests": "Segmentacion y transiciones.",
+      "text": "La lluvia golpeaba los cristales del despacho donde Sofia firmaba la carta de renuncia; dos pisos abajo, el guardia apagaba las luces del vestibulo, mientras en la esquina opuesta un taxi esperaba con el motor encendido."
+    },
+    {
+      "id": "P07",
+      "category": "Pasaje ambiguo con datos faltantes",
+      "tests": "Explicitar supuestos sin bloquear.",
+      "text": "Al abrir el sobre comprendio que ya no podia volver atras. Lo guardo despacio y salio sin hacer ruido."
+    },
+    {
+      "id": "P08",
+      "category": "Objeto clave que debe rastrearse",
+      "tests": "Continuidad de utileria.",
+      "text": "Mateo saca una brujula de laton abollada del bolsillo de su abrigo, comprueba la aguja junto al farol del muelle, la cierra de un golpe y la deja sobre el borde de madera antes de bajar las escaleras hacia el bote."
+    }
+  ]
+}

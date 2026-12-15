@@ -1,0 +1,36 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Local SQLite database & WAL files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Generated media, Wan2GP queues, logs & evaluation outputs
+out/
+eval/results/
+*.log
+*.zip
+*.mp4
+*.webm
+*.mov
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

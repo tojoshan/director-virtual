@@ -1,0 +1,2911 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" id="metaThemeColor" content="#09090B" />
+  <title>Director Virtual · Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+
+      --bg: #09090B;
+      --shell: #111216;
+      --surface: #16181F;
+      --surface-2: #0D0F14;
+      --surface-code: #0B0D12;
+      --glass: rgba(17, 18, 22, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --highlight: rgba(255, 255, 255, 0.06);
+      --text: #F4F4F6;
+      --muted: #9CA3AF;
+
+      /* Single calibrated Cinema Amber accent (sat < 80%) */
+      --accent: #D99B26;
+      --accent-hover: #E5AB3B;
+      --accent-ink: #09090B;
+      --accent-soft: rgba(217, 155, 38, 0.13);
+      --accent-soft-text: #F5D08A;
+      --accent-border: rgba(217, 155, 38, 0.34);
+
+      --ok: #34D399;
+      --ok-soft: rgba(16, 185, 129, 0.12);
+      --ok-soft-text: #A7F3D0;
+      --ok-border: rgba(52, 211, 153, 0.3);
+
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.12);
+      --warn-soft-text: #FDE68A;
+      --warn-border: rgba(245, 158, 11, 0.32);
+
+      --err: #EF4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
+      --err-soft-text: #FECACA;
+      --err-border: rgba(239, 68, 68, 0.36);
+
+      --h3-bg: #0E121A;
+      --shadow: rgba(0, 0, 0, 0.52);
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #F6F6F4;
+      --shell: #EFEEEB;
+      --surface: #FFFFFF;
+      --surface-2: #F7F7F5;
+      --surface-code: #F2F2EE;
+      --glass: rgba(255, 255, 255, 0.82);
+      --border: rgba(20, 21, 24, 0.1);
+      --border-strong: rgba(20, 21, 24, 0.22);
+      --highlight: rgba(255, 255, 255, 0.9);
+      --text: #141518;
+      --muted: #5C606B;
+
+      --accent: #B47B14;
+      --accent-hover: #99670E;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(180, 123, 20, 0.11);
+      --accent-soft-text: #784F09;
+      --accent-border: rgba(180, 123, 20, 0.3);
+
+      --ok: #15803D;
+      --ok-soft: #ECFDF5;
+      --ok-soft-text: #14532D;
+      --ok-border: #A7F3D0;
+
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-soft-text: #92400E;
+      --warn-border: #FDE68A;
+
+      --err: #B91C1C;
+      --err-soft: #FEF2F2;
+      --err-soft-text: #7F1D1D;
+      --err-border: #FCA5A5;
+
+      --h3-bg: #F3F5F8;
+      --shadow: rgba(20, 21, 24, 0.1);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Subtle fixed film-grain texture (GPU-safe, non-scrolling) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.024;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    /* Floating Glass Island Header */
+    header {
+      position: sticky;
+      top: 10px;
+      z-index: 25;
+      margin: 10px 14px 0;
+      border-radius: 16px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 28px var(--shadow), inset 0 1px 0 var(--highlight);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 {
+      font-size: 15px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .header-left, .header-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .mobile-only { display: none; }
+    .ico { width: 15px; height: 15px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+    .llama-bar {
+      margin: 10px 14px 0;
+      border-radius: 14px;
+      background: var(--shell);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--highlight);
+      padding: 10px 16px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: calc(100dvh - 76px);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Desktop sidebar mode for the dual sidebar/drawer element */
+    .Drawer {
+      position: static;
+      inset: auto;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 14px 0 92px 14px;
+      border: 0;
+      background: transparent;
+      display: block;
+      overflow: visible;
+    }
+    .Drawer-sheet {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--shell);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: inset 0 1px 0 var(--highlight);
+      color: var(--text);
+    }
+
+    main { padding: 14px 18px 96px; max-width: 1140px; width: 100%; margin: 0 auto; }
+
+    /* Double-Bezel Machined Card Architecture */
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--highlight);
+      animation: cardReveal 0.36s var(--ease-spring) both;
+    }
+    h2, h3 { letter-spacing: -0.02em; }
+    label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      min-height: 40px;
+      transition: border-color 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    textarea { resize: vertical; min-height: 92px; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      touch-action: manipulation;
+      box-shadow: inset 0 1px 0 var(--highlight);
+      transition: transform 0.22s var(--ease-spring), background-color 0.22s var(--ease-spring), border-color 0.22s var(--ease-spring), opacity 0.22s var(--ease-spring);
+    }
+    button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      border-radius: 10px;
+      padding: 8px 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: transparent; }
+    button.compact { min-height: 36px; padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+    a { text-decoration: none; color: var(--accent-soft-text); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .proj-item {
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-bottom: 8px;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      color: var(--text);
+      display: block;
+      transition: transform 0.22s var(--ease-spring), border-color 0.22s var(--ease-spring), background-color 0.22s var(--ease-spring);
+    }
+    .proj-item:hover { border-color: var(--border-strong); }
+    .proj-item.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-soft-text);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge.proposed { background: var(--surface-2); color: var(--muted); }
+    .badge.approved { background: var(--ok-soft); color: var(--ok-soft-text); border-color: var(--ok-border); }
+    .badge.locked { background: var(--accent-soft); color: var(--accent-soft-text); border-color: var(--accent-border); }
+    .badge.stale { background: var(--warn-soft); color: var(--warn-soft-text); border-color: var(--warn-border); }
+    .badge.rejected { background: var(--err-soft); color: var(--err-soft-text); border-color: var(--err-border); }
+    .shot-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--shell);
+      box-shadow: inset 0 1px 0 var(--highlight);
+    }
+    .shot-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 8px 0 10px;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+    .shot-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .prompt-box {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: var(--surface-code);
+      color: var(--text);
+      min-height: 86px;
+    }
+    .status-bar {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 320px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .direct-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .compare-col { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface-2); }
+    .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 10px; margin-top: 10px; }
+    .thumb-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+      font-size: 11px;
+      box-shadow: inset 0 1px 0 var(--highlight);
+    }
+    .thumb-card img { width: 100%; height: 112px; object-fit: cover; display: block; background: var(--surface-code); }
+    .thumb-card .cap { padding: 7px 9px; color: var(--muted); word-break: break-word; }
+    .shot-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .shot-thumbs img { width: 96px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    details.panel summary { cursor: pointer; font-weight: 600; font-size: 14px; letter-spacing: -0.015em; list-style: none; }
+    details.panel summary::-webkit-details-marker { display: none; }
+
+    /* Single-screen step tabs */
+    .step-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 6px;
+      margin-bottom: 16px;
+      background: var(--shell);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 var(--highlight);
+    }
+    .step-tabs::-webkit-scrollbar { display: none; }
+    .step-tab {
+      flex: 1 0 auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+    .step-tab:hover:not(.active) { color: var(--text); background: var(--surface-2); border-color: var(--border); }
+    .step-tab.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .step-tab .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .step-pane { display: none; }
+    .step-pane.active { display: block; animation: cardReveal 0.3s var(--ease-spring) both; }
+
+    /* Collapsible beat & shot disclosures */
+    details.beat-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 2px 0;
+    }
+    details.beat-details > summary::-webkit-details-marker { display: none; }
+    .caret-ico {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      transition: transform 0.24s var(--ease-spring);
+      flex-shrink: 0;
+    }
+    details[open] > summary .caret-ico { transform: rotate(90deg); }
+
+    details.shot-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    details.shot-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--shell);
+      transition: background-color 0.2s var(--ease-spring);
+    }
+    details.shot-card > summary::-webkit-details-marker { display: none; }
+    details.shot-card > summary:hover { background: var(--surface); }
+    .shot-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .shot-summary-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .shot-mini-thumb {
+      width: 48px;
+      height: 28px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-code);
+      flex-shrink: 0;
+    }
+    .shot-body {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .shot-media-stage {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 10px 0 12px;
+    }
+    .media-slot {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .media-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .media-slot img,
+    .media-slot video {
+      width: 100%;
+      max-height: 240px;
+      display: block;
+      object-fit: contain;
+      background: #050608;
+    }
+    .thumb-card img,
+    .shot-thumbs img,
+    .shot-mini-thumb,
+    .media-slot img {
+      cursor: zoom-in;
+    }
+    dialog.lightbox-modal {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      max-width: min(1040px, calc(100vw - 24px));
+      max-height: calc(100dvh - 24px);
+      width: fit-content;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    dialog.lightbox-modal[open] {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    dialog.lightbox-modal .lightbox-body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #050608;
+    }
+    dialog.lightbox-modal img,
+    dialog.lightbox-modal video {
+      max-width: min(980px, calc(100vw - 56px));
+      max-height: calc(100dvh - 140px);
+      width: auto;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* Persistent fixed bottom glass status dock (collapsed by default, always visible) */
+    .activity-banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 30;
+      border-radius: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      color: var(--text);
+      box-shadow: 0 12px 32px var(--shadow), inset 0 1px 0 var(--highlight);
+      transition: border-color 0.3s var(--ease-spring), background-color 0.3s var(--ease-spring);
+    }
+    .activity-banner.running { border-color: var(--accent-border); color: var(--accent-soft-text); }
+    .activity-banner.done { border-color: var(--ok-border); color: var(--ok-soft-text); }
+    .activity-banner.error { border-color: var(--err-border); color: var(--err-soft-text); }
+    .activity-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .activity-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .activity-summary-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .activity-details {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .activity-banner.expanded .activity-details { display: block; }
+    .activity-msg { font-size: 13px; margin: 0 0 6px; color: var(--text); word-break: break-word; }
+    .activity-banner progress {
+      width: 100%;
+      height: 5px;
+      accent-color: var(--accent);
+      border-radius: 999px;
+      display: block;
+      margin-top: 7px;
+    }
+    .spinner {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      flex-shrink: 0;
+      display: none;
+      animation: pulseDot 1.4s var(--ease-spring) infinite;
+    }
+    .activity-banner.running .spinner { display: inline-block; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.72); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .spinner, .card, .step-pane.active { animation: none; }
+      button, input, textarea, select, .proj-item, .activity-banner, .caret-ico { transition: none; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      header, .activity-banner {
+        background: var(--shell);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+    .activity-log {
+      margin: 6px 0 0;
+      padding-left: 16px;
+      font-size: 11px;
+      color: var(--muted);
+      max-height: 130px;
+      overflow-y: auto;
+    }
+    pre.logs {
+      display: none;
+      margin: 8px 0 0;
+      padding: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      font-size: 11px;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Native modal <dialog> styling + mandatory scroll containment */
+    dialog.app-modal {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      max-width: min(460px, calc(100vw - 24px));
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+    dialog.app-modal[open] {
+      display: block;
+    }
+    dialog.app-modal h1 {
+      font-size: 17px;
+      margin: 0 0 8px;
+    }
+    dialog.app-modal p {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    dialog.app-modal .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background: rgba(9, 9, 11, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    /* Persistent accessible toast notifications (single fixed top-layer popover="manual" region) */
+    .toast-region {
+      position: fixed;
+      inset: auto 14px calc(76px + env(safe-area-inset-bottom)) auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      overflow: visible;
+      max-width: min(400px, calc(100vw - 24px));
+      width: max-content;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .toast-region[popover]:is(:popover-open, .\:popover-open),
+    .toast-region.open {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #181c24;
+      color: #f8fafc;
+      font-size: 13px;
+      line-height: 1.35;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      pointer-events: auto;
+      word-break: break-word;
+    }
+    .toast-item.error { background: #7f1d1d; border-color: #dc2626; }
+    .toast-item button {
+      min-height: 32px;
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Mobile navigation drawer with native scroll-snap + top-layer popover="manual" */
+    @media (max-width: 860px) {
+      .mobile-only { display: inline-flex; align-items: center; justify-content: center; }
+      .status-bar { display: none; }
+      .layout { display: block; }
+      .llama-bar { display: none; padding: 12px 14px; }
+      .llama-bar.open { display: block; }
+      main { padding: 12px 12px 92px; }
+      input, textarea, select { font-size: 16px; min-height: 44px; }
+      button { min-height: 44px; }
+      .direct-grid { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .shot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .shot-actions button { width: 100%; }
+      .llama-controls { flex-direction: column; align-items: stretch !important; }
+      .llama-controls select, .llama-controls button { width: 100% !important; min-width: 0 !important; }
+
+      .Drawer {
+        --drawer-width: min(21em, 82dvw, 100dvw - 24px);
+        --drawer-backdrop: 0;
+        position: fixed;
+        inset: 0;
+        width: auto;
+        height: auto;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        overflow: visible;
+        display: none;
+      }
+      .Drawer:is(:popover-open, .\:popover-open) {
+        display: block;
+      }
+      .Drawer::backdrop {
+        background: #000;
+        opacity: calc(var(--drawer-backdrop) / 2);
+      }
+      .Drawer-scroller {
+        position: relative;
+        display: grid;
+        grid-template-columns: var(--drawer-width) 100%;
+        overflow-x: scroll;
+        overscroll-behavior: none;
+        scrollbar-width: none;
+        scroll-snap-type: x mandatory;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .Drawer-scroller { scroll-behavior: smooth; }
+      }
+      .Drawer-scroller::after {
+        content: "";
+        scroll-snap-align: end;
+        scroll-initial-target: nearest;
+      }
+      .Drawer-sheet {
+        height: 100dvh;
+        border-radius: 0 18px 18px 0;
+        border-left: 0;
+        border-top: 0;
+        border-bottom: 0;
+        overflow-y: auto;
+        scroll-snap-align: start;
+        scrollbar-width: none;
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.25);
+      }
+    }
+
+    @supports (animation-timeline: scroll()) {
+      @media (max-width: 860px) {
+        .Drawer {
+          timeline-scope: --drawer-fade;
+          animation: fade-drawer-backdrop linear both;
+          animation-timeline: --drawer-fade;
+        }
+        .Drawer-scroller {
+          scroll-timeline: --drawer-fade x;
+        }
+        @keyframes fade-drawer-backdrop {
+          0% { --drawer-backdrop: 1; }
+          100% { --drawer-backdrop: 0; }
+        }
+      }
+    }
+    @property --drawer-backdrop {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+  </style>
+</head>
+<body>
+  <header id="appHeader">
+    <div class="header-left">
+      <button id="drawerOpenBtn" type="button" class="mobile-only compact" aria-expanded="false" aria-controls="sidebarDrawer">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        Proyectos
+      </button>
+      <h1><span class="brand-dot" aria-hidden="true"></span>Director Virtual</h1>
+    </div>
+    <div class="header-right">
+      <span id="llamaBadgeHeader" class="badge proposed">...</span>
+      <button id="themeToggleBtn" type="button" class="compact" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema" onclick="toggleTheme()"></button>
+      <button type="button" class="mobile-only compact" onclick="toggleLlamaBar()">Motor</button>
+      <div id="statusBar" class="status-bar">Listo · Local / LAN</div>
+    </div>
+  </header>
+
+  <section id="llamaBar" class="llama-bar">
+    <div class="row llama-controls" style="justify-content:space-between;">
+      <div class="row llama-controls">
+        <strong style="font-size:12px;color:var(--muted);">MOTOR LOCAL (llama.cpp):</strong>
+        <select id="llamaProfile" aria-label="Perfil llama.cpp" style="width:auto;min-width:250px;"></select>
+        <select id="llamaCtx" aria-label="Contexto" style="width:auto;">
+          <option value="8192">ctx 8K</option>
+          <option value="16384" selected>ctx 16K</option>
+          <option value="32768">ctx 32K</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;cursor:pointer;min-height:40px;">
+          <input id="llamaReasoningOff" type="checkbox" checked style="width:20px;min-height:20px;" />
+          --reasoning off
+        </label>
+        <button id="btnLlamaStart" type="button" class="primary" onclick="startLlama()">Iniciar llama-server</button>
+        <button id="btnLlamaStop" type="button" onclick="stopLlama()">Detener (liberar VRAM)</button>
+      </div>
+      <div class="row">
+        <button type="button" onclick="toggleLlamaLogs()" class="compact">Logs</button>
+      </div>
+    </div>
+    <pre id="llamaLogs" class="logs"></pre>
+  </section>
+
+  <!-- Persistent fixed bottom status dock (collapsed by default, always visible) -->
+  <section id="activityBanner" class="activity-banner" aria-live="polite">
+    <div class="activity-top">
+      <div class="activity-title">
+        <span id="activitySpinner" class="spinner"></span>
+        <span id="activityTitle" class="activity-summary-text">Listo · Sin tareas en cola</span>
+      </div>
+      <div class="row" style="gap:6px;flex-shrink:0;">
+        <span id="activityTimer" style="font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;display:none;">0s</span>
+        <span id="activityPct" style="font-size:12px;font-weight:600;display:none;">0%</span>
+        <button id="activityStopBtn" type="button" class="compact" style="display:none;background:var(--err-soft);color:var(--err-soft-text);border-color:var(--err-border);" onclick="stopActiveJob()">Detener</button>
+        <button id="activityToggleBtn" type="button" class="compact" onclick="toggleActivityDetails()">Detalle</button>
+      </div>
+    </div>
+    <progress id="activityProgress" max="100" value="0" style="display:none;"></progress>
+    <div id="activityDetails" class="activity-details">
+      <div id="activityMsg" class="activity-msg">Sin actividad reciente.</div>
+      <ul id="activityLog" class="activity-log"></ul>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- Dual sidebar (desktop) / swipeable top-layer popover="manual" drawer (mobile) -->
+    <div class="Drawer" id="sidebarDrawer" popover="manual" aria-label="Proyectos">
+      <div class="Drawer-scroller" id="drawerScroller">
+        <aside class="Drawer-sheet" id="drawerSheet">
+          <div class="row" style="justify-content:space-between;">
+            <strong style="font-size:14px;">Nuevo proyecto</strong>
+            <button id="drawerCloseBtn" type="button" class="mobile-only compact" aria-label="Cerrar panel de proyectos" autofocus>✕</button>
+          </div>
+          <div>
+            <div style="margin-top:4px;">
+              <label for="newName">Nombre</label>
+              <input id="newName" placeholder="Ej. Despedida del astronauta" />
+            </div>
+            <div style="margin-top:8px;">
+              <label for="newText">Narracion literaria</label>
+              <textarea id="newText" placeholder="Pega aqui un parrafo o escena en prosa..."></textarea>
+            </div>
+            <div style="margin-top:8px;">
+              <label for="newLang">Idioma prompt</label>
+              <select id="newLang">
+                <option value="en" selected>en (Ingles)</option>
+                <option value="es">es (Espanol)</option>
+              </select>
+            </div>
+            <button type="button" class="primary" style="margin-top:10px;width:100%;" onclick="createProject()">Crear proyecto</button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);width:100%;" />
+
+          <div>
+            <strong style="font-size:13px;">Proyectos locales (SQLite)</strong>
+            <div id="projectList" style="margin-top:8px;"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <main id="mainArea">
+      <div class="card">
+        <p style="margin:0;color:var(--muted);">Selecciona un proyecto (menu <strong>Proyectos</strong> en celular o barra lateral en PC) o crea uno nuevo.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Native modal dialog: privacy consent for external Gemini calls -->
+  <dialog id="confirmGeminiDialog" class="app-modal" closedby="any" aria-labelledby="confirmGeminiTitle">
+    <h1 id="confirmGeminiTitle">Confirmar envio externo a Google Gemini</h1>
+    <p id="confirmGeminiMsg">El texto seleccionado se enviara a Google Gemini (con <code>store=False</code> para no retener datos).</p>
+    <form method="dialog" class="modal-actions">
+      <button value="cancel" autofocus>Cancelar</button>
+      <button value="confirm" class="primary">Enviar a Gemini</button>
+    </form>
+  </dialog>
+
+  <!-- Native modal dialog: single-shot regeneration instruction -->
+  <dialog id="regenShotDialog" class="app-modal" closedby="any" aria-labelledby="regenShotTitle">
+    <h1 id="regenShotTitle">Generar alternativa para toma</h1>
+    <form method="dialog">
+      <label for="regenInstructionInput">Indicacion creativa para esta alternativa</label>
+      <textarea id="regenInstructionInput" autofocus>Proponer otro encuadre y movimiento de camara manteniendo la continuidad.</textarea>
+      <div class="modal-actions">
+        <button value="cancel">Cancelar</button>
+        <button value="submit" class="primary">Regenerar toma</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native modal dialog: shot version history -->
+  <dialog id="historyDialog" class="app-modal" style="max-width:min(680px, calc(100vw - 24px));" closedby="any" aria-labelledby="historyTitle">
+    <h1 id="historyTitle">Historial de versiones</h1>
+    <div id="historyList" style="max-height:60svh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;"></div>
+    <form method="dialog" class="modal-actions">
+      <button value="close" autofocus>Cerrar</button>
+    </form>
+  </dialog>
+
+  <!-- Native modal dialog: Wan2GP queue JSON export (Fase 4) -->
+  <dialog id="wan2gpDialog" class="app-modal" closedby="any" aria-labelledby="wan2gpTitle">
+    <h1 id="wan2gpTitle">Cola de video para Wan2GP</h1>
+    <p>Compilacion nativa con <code>prompt_enhancer=""</code> (sin Qwen) y <code>remove_background_images_ref=0</code> (sin U2NET).</p>
+    <form method="dialog">
+      <div style="margin-bottom:10px;">
+        <label for="wgpModel">Modelo MiniMax H3</label>
+        <select id="wgpModel">
+          <option value="minimax_h3_singularity_v2" selected>MiniMax H3 Singularity V2 33B + Lightx2v Fusion 8 Steps</option>
+          <option value="minimax_h3_singularity_v2_pruned">MiniMax H3 Singularity V2 Pruned 20B + Lightx2v Fusion 8 Steps</option>
+          <option value="minimax_h3_ref2va_pruned_pdd">MiniMax H3 Ref2VA Pruned PDD 20B (8 Steps nativo, sin LoRA extra)</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="wgpMode">Modo MiniMax H3</label>
+          <select id="wgpMode">
+            <option value="ref2va" selected>Ref2VA (6 secciones + referencias)</option>
+            <option value="t2v">Texto a video (4 secciones)</option>
+            <option value="continue_last_video">Continuar ultimo video</option>
+          </select>
+        </div>
+        <div>
+          <label for="wgpRes">Resolucion</label>
+          <select id="wgpRes">
+            <option value="832x480" selected>480p 16:9 (832x480)</option>
+            <option value="480x832">480p 9:16 (480x832)</option>
+            <option value="640x640">480p 1:1 (640x640)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+          <input id="wgpAssets" type="checkbox" checked style="width:20px;min-height:20px;" />
+          Incluir fichas de assets con Flux 3 Klein 5.6B (personajes, lugares, utileria)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+          <input id="wgpFirstFrames" type="checkbox" style="width:20px;min-height:20px;" />
+          Incluir first frames de tomas nuevas con Flux 3 Klein 5.6B (16 steps)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+          <input id="wgpContinueSub" type="checkbox" style="width:20px;min-height:20px;" />
+          Usar "Continuar ultimo video" a partir de la toma 2
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+          <input id="wgpSkipExisting" type="checkbox" checked style="width:20px;min-height:20px;" />
+          Omitir tomas que ya tienen video generado (reanudar cola)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+          <input id="wgpNoDialogue" type="checkbox" checked style="width:20px;min-height:20px;" />
+          Sin dialogos / voces (solo visual, ideal videoclip musical)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+          <input id="wgpNoMusic" type="checkbox" checked style="width:20px;min-height:20px;" />
+          Sin musica (solo sonido ambiente / foley)
+        </label>
+      </div>
+      <div class="modal-actions" style="flex-wrap:wrap;">
+        <button value="cancel" autofocus>Cancelar</button>
+        <button value="export">Descargar queue.zip</button>
+        <button value="dry_run">Validar en Wan2GP (Dry-Run)</button>
+        <button value="run" class="primary">Ejecutar en Wan2GP (libera VRAM)</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native lightbox dialog for zooming images and videos -->
+  <dialog id="mediaLightbox" class="lightbox-modal" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="row" style="justify-content:space-between;gap:12px;">
+      <strong id="lightboxTitle" style="font-size:14px;">Vista previa</strong>
+      <div class="row" style="gap:6px;">
+        <a id="lightboxOpenLink" href="#" target="_blank" rel="noopener"><button type="button" class="compact">Abrir archivo</button></a>
+        <button type="button" class="compact" onclick="closeMediaLightbox()" autofocus>Cerrar</button>
+      </div>
+    </div>
+    <div id="lightboxBody" class="lightbox-body"></div>
+  </dialog>
+
+  <!-- Accessible toast notification region + fallback live region -->
+  <p class="sr-only">Anuncios del sistema</p>
+  <div id="liveAnnouncer" class="sr-only" aria-live="polite"></div>
+  <div id="toastRegion" class="toast-region" popover="manual" role="region" aria-label="Notificaciones"></div>
+
+<script>
+const ICON_SUN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+const ICON_MOON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+function applyTheme(theme) {
+  const t = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", t);
+  const meta = document.getElementById("metaThemeColor");
+  if (meta) meta.setAttribute("content", t === "light" ? "#F6F6F4" : "#09090B");
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.innerHTML = t === "light" ? ICON_MOON : ICON_SUN;
+  try { localStorage.setItem("dv_theme", t); } catch (_) {}
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") || "dark";
+  applyTheme(cur === "dark" ? "light" : "dark");
+}
+applyTheme((() => { try { return localStorage.getItem("dv_theme") || "dark"; } catch (_) { return "dark"; } })());
+
+let currentProjectId = null;
+let currentProjectData = null;
+let currentStepTab = "guion";
+let llamaPollTimer = null;
+let activeJobPollTimer = null;
+let currentActiveJobId = null;
+let llamaRuntime = { state: "stopped", url: "http://127.0.0.1:8080", model: "local-model" };
+
+function formatElapsed(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return m > 0 ? `${m}m ${String(rem).padStart(2, "0")}s` : `${rem}s`;
+}
+
+function toggleActivityDetails() {
+  const banner = document.getElementById("activityBanner");
+  const isOpen = banner.classList.toggle("expanded");
+  document.getElementById("activityToggleBtn").textContent = isOpen ? "Ocultar" : "Detalle";
+}
+
+function showActivity({ title, message, percent = 0, elapsed = 0, log = [], isError = false, done = false }) {
+  const banner = document.getElementById("activityBanner");
+  banner.classList.remove("running", "done", "error");
+  if (isError) {
+    banner.classList.add("error");
+  } else if (done) {
+    banner.classList.add("done");
+  } else {
+    banner.classList.add("running");
+  }
+  const summary = message ? `${title} · ${message}` : title;
+  document.getElementById("activityTitle").textContent = summary;
+  document.getElementById("activityMsg").textContent = message || title;
+
+  const timerEl = document.getElementById("activityTimer");
+  const pctEl = document.getElementById("activityPct");
+  const progEl = document.getElementById("activityProgress");
+  const stopBtn = document.getElementById("activityStopBtn");
+  timerEl.style.display = "inline";
+  timerEl.textContent = formatElapsed(elapsed);
+  pctEl.style.display = isError ? "none" : "inline";
+  pctEl.textContent = `${Math.round(percent)}%`;
+  progEl.style.display = isError ? "none" : "block";
+  progEl.value = percent;
+  if (stopBtn) {
+    stopBtn.style.display = (!done && !isError && currentActiveJobId) ? "inline-flex" : "none";
+  }
+
+  const ul = document.getElementById("activityLog");
+  if (log && log.length) {
+    ul.innerHTML = log.slice(-8).map(item =>
+      `<li>[${formatElapsed(item.t)}] ${escapeHtml(item.message)}</li>`
+    ).join("");
+  }
+}
+
+function setStatus(msg) {
+  const bar = document.getElementById("statusBar");
+  if (bar) bar.textContent = msg;
+  const banner = document.getElementById("activityBanner");
+  if (banner && !banner.classList.contains("running") && !banner.classList.contains("error")) {
+    document.getElementById("activityTitle").textContent = msg;
+    document.getElementById("activityMsg").textContent = msg;
+  }
+}
+
+function stopJobPolling() {
+  if (activeJobPollTimer) {
+    clearInterval(activeJobPollTimer);
+    activeJobPollTimer = null;
+  }
+}
+
+function setActionButtonsBusy(busy, label = null) {
+  const btnD = document.getElementById("btnDirect");
+  const btnP = document.getElementById("btnProposal");
+  if (btnD) {
+    btnD.disabled = busy;
+    btnD.textContent = busy && label === "direct" ? "Dirigiendo..." : "Dirigir escena";
+  }
+  if (btnP) {
+    btnP.disabled = busy;
+    btnP.textContent = busy && label === "proposal" ? "Generando..." : "+ Alternativa";
+  }
+}
+
+async function stopActiveJob() {
+  if (!currentActiveJobId) return;
+  const jid = currentActiveJobId;
+  const stopBtn = document.getElementById("activityStopBtn");
+  if (stopBtn) stopBtn.disabled = true;
+  try {
+    await api(`/api/jobs/${jid}/cancel`, { method: "POST" });
+    stopJobPolling();
+    currentActiveJobId = null;
+    setActionButtonsBusy(false);
+    showActivity({
+      title: "Tarea detenida",
+      message: "Detenida por el usuario.",
+      percent: 0,
+      elapsed: 0,
+      isError: true,
+    });
+    notify("Tarea detenida.");
+  } catch (err) {
+    notify("No se pudo detener: " + err.message, "error");
+  } finally {
+    if (stopBtn) stopBtn.disabled = false;
+  }
+}
+
+function trackJob(jobId, mode = "direct") {
+  stopJobPolling();
+  currentActiveJobId = jobId;
+  setActionButtonsBusy(true, mode);
+
+  const poll = async () => {
+    try {
+      const job = await api(`/api/jobs/${jobId}`);
+      if (job.status === "running") {
+        showActivity({
+          title: job.title,
+          message: job.message,
+          percent: job.percent,
+          elapsed: job.elapsed_seconds,
+          log: job.log,
+        });
+      } else if (job.status === "completed") {
+        stopJobPolling();
+        currentActiveJobId = null;
+        setActionButtonsBusy(false);
+        showActivity({
+          title: `${job.title} — Completado`,
+          message: job.message,
+          percent: 100,
+          elapsed: job.elapsed_seconds,
+          log: job.log,
+          done: true,
+        });
+        if (currentProjectId === job.project_id) {
+          const data = await api(`/api/projects/${job.project_id}`);
+          renderProject(data);
+        }
+        notify(job.message);
+      } else if (job.status === "cancelled") {
+        stopJobPolling();
+        currentActiveJobId = null;
+        setActionButtonsBusy(false);
+        showActivity({
+          title: `${job.title} — Detenida`,
+          message: "Detenida por el usuario.",
+          percent: job.percent,
+          elapsed: job.elapsed_seconds,
+          log: job.log,
+          isError: true,
+        });
+        notify("Tarea detenida por el usuario.");
+      } else {
+        stopJobPolling();
+        currentActiveJobId = null;
+        setActionButtonsBusy(false);
+        showActivity({
+          title: `${job.title} — Error`,
+          message: job.error || job.message,
+          percent: job.percent,
+          elapsed: job.elapsed_seconds,
+          log: job.log,
+          isError: true,
+        });
+        notify("Error: " + (job.error || job.message), "error");
+      }
+    } catch (err) {
+      stopJobPolling();
+      currentActiveJobId = null;
+      setActionButtonsBusy(false);
+      showActivity({ title: "Error de conexion", message: err.message, isError: true });
+    }
+  };
+
+  poll();
+  activeJobPollTimer = setInterval(poll, 1000);
+}
+
+// --- Native <dialog> closedby="any" fallback (Safari) ---
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  const isOutside = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (e) => { pressedOutside = isOutside(e, dialog); });
+    dialog.addEventListener("pointerup", (e) => {
+      if (pressedOutside && isOutside(e, dialog)) dialog.close("");
+    });
+  }
+}
+
+function askGeminiConsent(description) {
+  return new Promise((resolve) => {
+    const dialog = document.getElementById("confirmGeminiDialog");
+    document.getElementById("confirmGeminiMsg").textContent =
+      `Aviso de privacidad: se enviara ${description} a Google Gemini (store=False). Confirmas?`;
+    const onClose = () => {
+      const accepted = dialog.returnValue === "confirm";
+      dialog.returnValue = "";
+      dialog.removeEventListener("close", onClose);
+      resolve(accepted);
+    };
+    dialog.addEventListener("close", onClose);
+    dialog.showModal();
+  });
+}
+
+function askRegenInstruction(shotId) {
+  return new Promise((resolve) => {
+    const dialog = document.getElementById("regenShotDialog");
+    document.getElementById("regenShotTitle").textContent = `Alternativa para ${shotId}`;
+    const input = document.getElementById("regenInstructionInput");
+    const onClose = () => {
+      const ok = dialog.returnValue === "submit";
+      const val = input.value.trim();
+      dialog.returnValue = "";
+      dialog.removeEventListener("close", onClose);
+      resolve(ok && val ? val : null);
+    };
+    dialog.addEventListener("close", onClose);
+    dialog.showModal();
+  });
+}
+
+// --- Accessible Toast Notifications (single fixed popover="manual" region + ariaNotify fallback) ---
+let toastCounter = 0;
+function _syncToastRegionVisibility() {
+  const region = document.getElementById("toastRegion");
+  if (!region) return;
+  if (region.children.length > 0) {
+    if (typeof region.showPopover === "function") {
+      try {
+        // Re-promote to top of top-layer so errors remain visible even over <dialog>
+        if (region.matches(":popover-open")) region.hidePopover();
+        region.showPopover();
+      } catch (_) {}
+    } else {
+      region.classList.add("open");
+    }
+  } else {
+    if (typeof region.hidePopover === "function") {
+      try {
+        if (region.matches(":popover-open")) region.hidePopover();
+      } catch (_) {}
+    } else {
+      region.classList.remove("open");
+    }
+  }
+}
+
+function notify(message, kind = "info") {
+  setStatus(message);
+  if (kind === "error" && !currentActiveJobId) {
+    showActivity({ title: "Error", message, isError: true });
+  }
+  if (kind !== "error" && document.querySelector("dialog[open]")) return;
+
+  if (typeof document.ariaNotify === "function") {
+    document.ariaNotify(message);
+  } else {
+    const live = document.getElementById("liveAnnouncer");
+    live.textContent = "";
+    requestAnimationFrame(() => { live.textContent = message; });
+  }
+
+  const region = document.getElementById("toastRegion");
+  while (region.children.length >= 4) {
+    region.firstElementChild.remove();
+  }
+
+  const id = `toast_${++toastCounter}`;
+  const toast = document.createElement("div");
+  toast.id = id;
+  toast.className = `toast-item ${kind === "error" ? "error" : ""}`;
+  toast.setAttribute("role", kind === "error" ? "alert" : "status");
+  const span = document.createElement("span");
+  span.textContent = message;
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.textContent = "Cerrar";
+  const dismiss = () => {
+    if (!toast.isConnected) return;
+    toast.remove();
+    _syncToastRegionVisibility();
+  };
+  closeBtn.addEventListener("click", dismiss);
+  toast.append(span, closeBtn);
+  region.appendChild(toast);
+  _syncToastRegionVisibility();
+
+  if (kind !== "error") {
+    setTimeout(() => {
+      if (!toast.isConnected || toast.contains(document.activeElement)) return;
+      dismiss();
+    }, 4500);
+  }
+}
+
+// --- Dual Sidebar / Swipeable Mobile Drawer (navigation-drawer guide) ---
+const mobileMq = window.matchMedia("(max-width: 860px)");
+const drawer = document.getElementById("sidebarDrawer");
+const scroller = document.getElementById("drawerScroller");
+const sheet = document.getElementById("drawerSheet");
+const drawerOpenBtn = document.getElementById("drawerOpenBtn");
+const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+const appMain = document.getElementById("mainArea");
+const appHeader = document.getElementById("appHeader");
+
+function syncDrawerRole() {
+  if (mobileMq.matches) {
+    drawer.setAttribute("role", "dialog");
+  } else {
+    drawer.removeAttribute("role");
+    drawer.removeAttribute("aria-modal");
+    appMain.inert = false;
+    appHeader.inert = false;
+    if (typeof drawer.hidePopover === "function" && drawer.matches(":popover-open")) {
+      drawer.hidePopover();
+    }
+  }
+}
+mobileMq.addEventListener("change", syncDrawerRole);
+syncDrawerRole();
+
+async function openDrawer() {
+  if (!mobileMq.matches) return;
+  if (typeof drawer.showPopover === "function") {
+    drawer.showPopover();
+  }
+  appMain.inert = true;
+  appHeader.inert = true;
+  drawer.setAttribute("aria-modal", "true");
+  if (!CSS.supports("scroll-initial-target", "nearest")) {
+    scroller.scrollTo({ left: scroller.offsetWidth, behavior: "instant" });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+  scroller.scrollTo({ left: 0, behavior: "auto" });
+}
+
+function closeDrawer() {
+  if (!mobileMq.matches || !drawer.hasAttribute("aria-modal")) return;
+  scroller.scrollTo({ left: scroller.offsetWidth, behavior: "auto" });
+}
+
+function onDrawerOpened() {
+  if (!mobileMq.matches) return;
+  drawerOpenBtn.setAttribute("aria-expanded", "true");
+}
+
+function onDrawerClosed() {
+  if (!drawer.hasAttribute("aria-modal")) return;
+  if (typeof drawer.hidePopover === "function" && drawer.matches(":popover-open")) {
+    drawer.hidePopover();
+  }
+  appMain.inert = false;
+  appHeader.inert = false;
+  drawer.removeAttribute("aria-modal");
+  drawerOpenBtn.setAttribute("aria-expanded", "false");
+  drawerOpenBtn.focus();
+}
+
+const visibleThreshold = Math.min(0.01, 1 / Math.max(window.innerWidth, 320));
+const drawerObserver = new IntersectionObserver(
+  (entries) => {
+    if (!mobileMq.matches) return;
+    const entry = entries.at(-1);
+    if (!entry) return;
+    if (entry.intersectionRatio < visibleThreshold) onDrawerClosed();
+    if (entry.intersectionRatio >= 0.99) onDrawerOpened();
+  },
+  { root: drawer, threshold: [visibleThreshold, 1] }
+);
+drawerObserver.observe(sheet);
+
+if (!CSS.supports("animation-timeline: scroll()")) {
+  scroller.addEventListener("scroll", () => {
+    if (!mobileMq.matches || !sheet.offsetWidth) return;
+    const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / sheet.offsetWidth));
+    drawer.style.setProperty("--drawer-backdrop", String(ratio));
+  });
+}
+
+drawerOpenBtn.addEventListener("click", openDrawer);
+drawerCloseBtn.addEventListener("click", closeDrawer);
+drawer.addEventListener("click", (e) => {
+  if (mobileMq.matches && !sheet.contains(e.target)) closeDrawer();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && drawer.hasAttribute("aria-modal")) closeDrawer();
+});
+
+function toggleLlamaBar() {
+  document.getElementById("llamaBar").classList.toggle("open");
+}
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+    ...opts,
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err || `HTTP ${res.status}`);
+  }
+  const ct = res.headers.get("content-type") || "";
+  return ct.includes("application/json") ? res.json() : res.text();
+}
+
+async function loadLlamaProfiles() {
+  try {
+    const data = await api("/api/llama/profiles");
+    const sel = document.getElementById("llamaProfile");
+    if (!data.profiles.length) {
+      sel.innerHTML = `<option value="">Sin profiles.json</option>`;
+      return;
+    }
+    sel.innerHTML = data.profiles.map(p => {
+      const sp = p.speed ? ` · ${p.speed} t/s` : "";
+      const selected = p.id === "gemma4-26b" ? "selected" : "";
+      return `<option value="${escapeHtml(p.id)}" ${selected}>${escapeHtml(p.id)} — ${escapeHtml(p.label)}${sp}</option>`;
+    }).join("");
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function refreshLlamaStatus() {
+  try {
+    const st = await api("/api/llama/status");
+    llamaRuntime = {
+      state: st.state || "stopped",
+      url: st.url || "http://127.0.0.1:8080",
+      model: st.profile_id || "local-model",
+    };
+    const badge = document.getElementById("llamaBadgeHeader");
+    const logs = document.getElementById("llamaLogs");
+    if (st.state === "running") {
+      badge.className = "badge approved";
+      badge.textContent = `Activo · ${st.profile_id || "local"}`;
+      if (llamaPollTimer && !activeJobPollTimer) {
+        showActivity({
+          title: `llama-server activo (${st.profile_id || "local"})`,
+          message: "Modelo cargado y listo para dirigir escenas.",
+          percent: 100,
+          elapsed: st.uptime_seconds || 0,
+          done: true,
+        });
+      }
+      stopLlamaPolling();
+    } else if (st.state === "external_running") {
+      badge.className = "badge approved";
+      badge.textContent = "Activo (:8080)";
+      stopLlamaPolling();
+    } else if (st.state === "starting") {
+      badge.className = "badge stale";
+      badge.textContent = `Cargando ${st.profile_id || ""}...`;
+      ensureLlamaPolling();
+    } else if (st.state === "error") {
+      badge.className = "badge rejected";
+      badge.textContent = `Error (${st.exit_code})`;
+      stopLlamaPolling();
+    } else {
+      badge.className = "badge proposed";
+      badge.textContent = "Detenido";
+      stopLlamaPolling();
+    }
+    logs.textContent = (st.log_tail || []).join("\n") || "(sin logs todavia)";
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function ensureLlamaPolling() {
+  if (!llamaPollTimer) llamaPollTimer = setInterval(refreshLlamaStatus, 1500);
+}
+
+function stopLlamaPolling() {
+  if (llamaPollTimer) { clearInterval(llamaPollTimer); llamaPollTimer = null; }
+}
+
+async function startLlama() {
+  const profile_id = document.getElementById("llamaProfile").value;
+  if (!profile_id) return notify("No hay perfil seleccionado.", "error");
+  const ctx_override = parseInt(document.getElementById("llamaCtx").value, 10) || 16384;
+  const reasoning_off = document.getElementById("llamaReasoningOff").checked;
+  showActivity({
+    title: `Iniciando llama-server (${profile_id})`,
+    message: "Cargando modelo en GPU/RAM... espera a que aparezca 'Activo' arriba.",
+    percent: 35,
+    elapsed: 0,
+  });
+  try {
+    await api("/api/llama/start", {
+      method: "POST",
+      body: JSON.stringify({ profile_id, port: 8080, ctx_override, reasoning_off }),
+    });
+    ensureLlamaPolling();
+    await refreshLlamaStatus();
+  } catch (err) {
+    showActivity({ title: "Error al iniciar llama-server", message: err.message, isError: true });
+    notify("No se pudo iniciar llama-server: " + err.message, "error");
+  }
+}
+
+async function stopLlama() {
+  await api("/api/llama/stop", { method: "POST" });
+  await refreshLlamaStatus();
+  notify("llama-server detenido (VRAM liberada).");
+}
+
+function toggleLlamaLogs() {
+  const el = document.getElementById("llamaLogs");
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+async function loadProjects() {
+  const list = await api("/api/projects");
+  const el = document.getElementById("projectList");
+  if (!list.length) {
+    el.innerHTML = `<div style="font-size:12px;color:var(--muted);">Sin proyectos todavia.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(p => `
+    <button type="button" class="proj-item ${p.project_id === currentProjectId ? "active" : ""}" onclick="selectProject('${p.project_id}')">
+      <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+      <div style="font-size:11px;color:var(--muted);">${p.project_id} · ${p.prompt_language}</div>
+    </button>
+  `).join("");
+}
+
+async function createProject() {
+  const name = document.getElementById("newName").value.trim();
+  const source_text = document.getElementById("newText").value.trim();
+  if (!name || !source_text) return notify("Completa nombre y narracion.", "error");
+  const prompt_language = document.getElementById("newLang").value;
+  const proj = await api("/api/projects", {
+    method: "POST",
+    body: JSON.stringify({ name, source_text, prompt_language }),
+  });
+  document.getElementById("newName").value = "";
+  document.getElementById("newText").value = "";
+  closeDrawer();
+  await selectProject(proj.project_id);
+  await loadProjects();
+  notify(`Proyecto '${proj.name}' creado.`);
+}
+
+async function selectProject(id) {
+  currentProjectId = id;
+  closeDrawer();
+  await loadProjects();
+  const data = await api(`/api/projects/${id}`);
+  renderProject(data);
+  try {
+    const active = await api(`/api/projects/${id}/active-job`);
+    if (active.active && active.job) {
+      trackJob(active.job.job_id);
+    }
+  } catch {}
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+}
+
+async function copyPrompt(shotId) {
+  const txt = document.getElementById(`prompt_${shotId}`).value;
+  try {
+    await navigator.clipboard.writeText(txt);
+    notify(`Prompt de ${shotId} copiado.`);
+  } catch {
+    notify("No se pudo acceder al portapapeles en HTTP LAN; selecciona y copia manualmente.", "error");
+  }
+}
+
+const ICON_CARET = '<svg class="caret-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+
+function selectStepTab(tabId) {
+  currentStepTab = tabId;
+  document.querySelectorAll(".step-tab").forEach(btn => {
+    const active = btn.dataset.tab === tabId;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll(".step-pane").forEach(pane => {
+    pane.classList.toggle("active", pane.dataset.pane === tabId);
+  });
+}
+
+function openMediaLightbox(url, title = "Vista previa", isVideo = false) {
+  const dlg = document.getElementById("mediaLightbox");
+  const body = document.getElementById("lightboxBody");
+  const titleEl = document.getElementById("lightboxTitle");
+  const openLink = document.getElementById("lightboxOpenLink");
+  if (!dlg || !body) return;
+  titleEl.textContent = title || "Vista previa";
+  openLink.href = url;
+  body.innerHTML = "";
+  if (isVideo) {
+    const vid = document.createElement("video");
+    vid.src = url;
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.playsInline = true;
+    body.appendChild(vid);
+  } else {
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = title || "Imagen ampliada";
+    body.appendChild(img);
+  }
+  dlg.showModal();
+}
+
+function closeMediaLightbox() {
+  const dlg = document.getElementById("mediaLightbox");
+  if (!dlg) return;
+  const vid = dlg.querySelector("video");
+  if (vid) vid.pause();
+  dlg.close("");
+}
+
+document.getElementById("mediaLightbox")?.addEventListener("close", () => {
+  const body = document.getElementById("lightboxBody");
+  if (body) body.innerHTML = "";
+});
+
+// Delegacion global: clic en cualquier imagen de /api/media la amplia en el lightbox
+document.getElementById("mainArea")?.addEventListener("click", (e) => {
+  const img = e.target.closest('img[src^="/api/media"]');
+  if (!img) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openMediaLightbox(img.getAttribute("src"), img.getAttribute("alt") || "Imagen", false);
+});
+
+function toggleAllStoryboardShots(expand) {
+  document.querySelectorAll("#pane_tomas details.beat-details, #pane_tomas details.shot-card").forEach(d => {
+    d.open = expand;
+  });
+}
+
+function renderProject(data) {
+  const sameProject = currentProjectData?.project?.project_id === data.project.project_id;
+  const savedDisclosureState = new Map();
+  const savedScrollY = sameProject ? window.scrollY : 0;
+  if (sameProject) {
+    document.querySelectorAll("#mainArea details[data-disclosure-id]").forEach(el => {
+      savedDisclosureState.set(el.dataset.disclosureId, el.open);
+    });
+  }
+  currentProjectData = data;
+  const p = data.project;
+  const prefs = data.preferences || {
+    pacing: "medio",
+    camera_style: "equilibrado",
+    detail_shots: "narrativos",
+    allow_dialogue: false,
+    allow_music: false,
+    custom_notes: "",
+  };
+  const proposals = data.proposals || [];
+  const main = document.getElementById("mainArea");
+
+  const bibleByScene = Object.fromEntries((data.bibles || []).map(b => [b.scene_id, b]));
+  const shotVideos = data.shot_videos || {};
+  const allRefs = (data.bibles || []).flatMap(b => (b.visual_references || []).map(r => ({ ...r, scene_id: b.scene_id })));
+  const refByEntity = Object.fromEntries(allRefs.filter(r => r.entity_id).map(r => [r.entity_id, r]));
+  const totalShots = (data.beats || []).reduce((acc, b) => acc + (b.shots || []).length, 0);
+  const totalVideos = Object.keys(shotVideos).length;
+
+  const biblesHtml = data.bibles.map(b => `
+    <details class="panel beat-details" data-disclosure-id="bible_${escapeHtml(b.scene_id)}" open style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--surface-2);">
+      <summary>
+        <span class="row" style="gap:8px;">
+          ${ICON_CARET}
+          <strong style="font-size:13px;">${escapeHtml(b.id)} (v${b.version} · Escena ${escapeHtml(b.scene_id)})</strong>
+          <span class="badge proposed">${b.entities.length} entidades</span>
+        </span>
+        <button type="button" class="compact primary" onclick="event.preventDefault();saveBible('${escapeHtml(b.scene_id)}')">Guardar biblia (v${b.version + 1})</button>
+      </summary>
+      <div style="margin-top:10px;">
+        <div class="grid-2">
+          <div>
+            <label>Tiempo e iluminacion</label>
+            <input id="bible_light_${escapeHtml(b.scene_id)}" value="${escapeHtml(b.time_and_lighting || "")}" />
+          </div>
+          <div>
+            <label>Continuidad cinematografica (eje, mirada, lado)</label>
+            <input id="bible_cont_${escapeHtml(b.scene_id)}" value="${escapeHtml(b.cinematic_continuity || "")}" placeholder="Ej. Eje izq-der; personaje A mira a la derecha" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label>Bloqueo</label>
+          <input id="bible_block_${escapeHtml(b.scene_id)}" value="${escapeHtml(b.blocking || "")}" />
+        </div>
+        <div style="margin-top:10px;">
+          <label>Entidades canonicas (editar marca como stale las tomas de esta escena)</label>
+          ${b.entities.map((e, i) => `
+            <div style="margin-bottom:8px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;">
+              <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+                <div class="row" style="gap:6px;">
+                  ${refByEntity[e.id] ? `<img class="shot-mini-thumb" src="/api/media?path=${encodeURIComponent(refByEntity[e.id].path)}" alt="${escapeHtml(e.id)}" />` : ""}
+                  <span style="font-size:12px;font-weight:600;">${escapeHtml(e.id)} (${escapeHtml(e.kind)}) — ${escapeHtml(e.name)}</span>
+                  <span class="badge ${refByEntity[e.id] ? 'approved' : 'proposed'}">${refByEntity[e.id] ? 'Ref OK' : 'Sin ref'}</span>
+                </div>
+                <div class="row">
+                  <select id="bible_ret_${escapeHtml(b.scene_id)}_${i}" aria-label="Retencion H3" style="width:auto;min-height:32px;padding:2px 6px;font-size:11px;">
+                    <option value="fully_preserved" ${(e.retention_mode || 'fully_preserved') === 'fully_preserved' ? 'selected' : ''}>fully_preserved</option>
+                    <option value="partially_preserved" ${e.retention_mode === 'partially_preserved' ? 'selected' : ''}>partially_preserved</option>
+                    <option value="attribute_transfer" ${e.retention_mode === 'attribute_transfer' ? 'selected' : ''}>attribute_transfer</option>
+                    <option value="weak_reference" ${e.retention_mode === 'weak_reference' ? 'selected' : ''}>weak_reference</option>
+                  </select>
+                  <button type="button" class="compact" onclick="regenerateSingleAsset('${escapeHtml(e.id)}')">Regenerar ficha</button>
+                </div>
+              </div>
+              <input id="bible_ent_${escapeHtml(b.scene_id)}_${i}" value="${escapeHtml(e.canonical_description)}" />
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </details>
+  `).join("") || `<div style="font-size:12px;color:var(--muted);">Aun sin biblia generada. Dirige el guion en el Paso 1.</div>`;
+
+  const proposalsHtml = proposals.length
+    ? `
+      <div class="row" style="margin-top:8px;">
+        <div style="flex:1;min-width:180px;">
+          <label for="compareA">Propuesta A</label>
+          <select id="compareA" onchange="renderComparison()">
+            ${proposals.map((pr, idx) => `<option value="${pr.proposal_id}" ${idx === 0 ? "selected" : ""}>${escapeHtml(pr.label)} ${pr.is_active ? "(activa)" : ""}</option>`).join("")}
+          </select>
+        </div>
+        <div style="flex:1;min-width:180px;">
+          <label for="compareB">Propuesta B</label>
+          <select id="compareB" onchange="renderComparison()">
+            ${proposals.map((pr, idx) => `<option value="${pr.proposal_id}" ${idx === Math.min(1, proposals.length - 1) ? "selected" : ""}>${escapeHtml(pr.label)} ${pr.is_active ? "(activa)" : ""}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div id="compareContainer" class="compare-grid"></div>
+    `
+    : `<p style="font-size:12px;color:var(--muted);margin:6px 0 0;">Genera una propuesta principal o alternativa para comparar enfoques lado a lado.</p>`;
+
+  const beatsHtml = data.beats.map((beat, beatIdx) => {
+    const val = data.validations[beat.beat_id];
+    const sceneBible = bibleByScene[beat.scene_id];
+    const h3Map = data.minimax_h3_prompts || {};
+    const h3Checks = data.minimax_h3_checks || {};
+    const valBadge = val
+      ? `<span class="badge ${val.errors.length ? 'rejected' : (val.warnings.length ? 'stale' : 'approved')}">Err: ${val.errors.length} · Raccord: ${val.warnings.length}</span>`
+      : "";
+    const issuesList = val && (val.errors.length || val.warnings.length)
+      ? `<ul style="margin:8px 0 0;padding:8px 12px 8px 24px;background:var(--warn-soft);border:1px solid var(--warn-border);border-radius:8px;font-size:12px;color:var(--warn-soft-text);">
+          ${[...val.errors, ...val.warnings].map(iss =>
+            `<li><strong>[${escapeHtml(iss.code)}]</strong> ${iss.shot_id ? `<code>${escapeHtml(iss.shot_id)}</code>: ` : ""}${escapeHtml(iss.message)}</li>`
+          ).join("")}
+        </ul>`
+      : "";
+    return `
+      <div class="card">
+        <details class="beat-details" data-disclosure-id="beat_${escapeHtml(beat.beat_id)}" ${beatIdx === 0 ? "open" : ""}>
+          <summary>
+            <div class="row" style="gap:8px;">
+              ${ICON_CARET}
+              <h3 style="margin:0;font-size:15px;">Beat ${escapeHtml(beat.beat_id)} · Escena ${escapeHtml(beat.scene_id)}</h3>
+              <span class="badge proposed">${beat.shots.length} tomas</span>
+            </div>
+            ${valBadge}
+          </summary>
+          <p style="font-size:13px;margin:10px 0 6px;color:var(--muted);"><strong style="color:var(--text);">Intencion:</strong> ${escapeHtml(beat.dramatic_intent)}</p>
+          ${issuesList}
+          <div style="margin-top:12px;">
+            ${beat.shots.map((sh, shIdx) => {
+              const bibleOutdated = sceneBible && sh.bible_version_compiled < sceneBible.version;
+              const gMode = sh.generation_mode || "new_shot";
+              const isContinue = gMode === "continue_last_video";
+              const h3Prompt = h3Map[sh.shot_id] || "";
+              const h3Chk = h3Checks[sh.shot_id] || { is_valid: true, issues: [] };
+              const explicitRefs = sh.reference_assets || [];
+              const inheritedRefs = explicitRefs.length
+                ? explicitRefs
+                : (sh.bible_entity_ids || []).map(eid => refByEntity[eid]).filter(Boolean);
+              const refCount = inheritedRefs.length;
+              const vidPath = shotVideos[sh.shot_id] || "";
+              const ffStatus = sh.first_frame_status || "pending";
+              const vidStatus = sh.video_status || "pending";
+              const ffBadgeCls = !sh.first_frame
+                ? "proposed"
+                : (ffStatus === "approved" ? "approved" : (ffStatus === "rejected" ? "rejected" : "stale"));
+              const ffBadgeLbl = !sh.first_frame
+                ? "Sin FF"
+                : (ffStatus === "approved" ? "FF Aprobado" : (ffStatus === "rejected" ? "FF Desaprobado" : "FF Pendiente"));
+              const vidBadgeCls = vidStatus === "approved" ? "approved" : (vidStatus === "rejected" ? "rejected" : "stale");
+              const vidBadgeLbl = vidStatus === "approved" ? "Video Aprobado" : (vidStatus === "rejected" ? "Video Desaprobado" : "Video Pendiente");
+              const hasMediaStage = Boolean(sh.first_frame || sh.last_frame || vidPath);
+              return `
+              <details class="shot-card" data-disclosure-id="shot_${escapeHtml(sh.shot_id)}" ${beatIdx === 0 && shIdx === 0 ? "open" : ""}>
+                <summary>
+                  <div class="shot-summary-left">
+                    ${ICON_CARET}
+                    ${sh.first_frame ? `<img class="shot-mini-thumb" src="/api/media?path=${encodeURIComponent(sh.first_frame)}" alt="FF" />` : ""}
+                    <strong>${sh.order}. ${escapeHtml(sh.shot_id)}</strong>
+                    <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);">${sh.clip_duration_target_seconds}s</span>
+                    <span class="badge ${isContinue ? 'stale' : 'locked'}">${isContinue ? 'Continuacion' : 'Toma nueva'}</span>
+                    <span class="badge ${refCount > 0 ? 'approved' : 'proposed'}">Refs: ${refCount}</span>
+                    ${!isContinue ? `<span class="badge ${ffBadgeCls}">${ffBadgeLbl}</span>` : ""}
+                    ${vidPath ? `<span class="badge ${vidBadgeCls}">${vidBadgeLbl}</span>` : ""}
+                  </div>
+                  <div class="shot-summary-right">
+                    <span class="badge ${sh.status}">${sh.status}</span>
+                    <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">v${sh.version}</span>
+                  </div>
+                </summary>
+                <div class="shot-body">
+                  <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+                    <div class="shot-actions" style="margin-top:0;">
+                      <button type="button" class="compact" onclick="setShotStatus('${sh.shot_id}','approved')">Aprobar</button>
+                      <button type="button" class="compact" onclick="setShotStatus('${sh.shot_id}','${sh.status === 'locked' ? 'approved' : 'locked'}')">${sh.status === 'locked' ? 'Desbloquear' : 'Bloquear'}</button>
+                      <button type="button" class="compact" onclick="setShotStatus('${sh.shot_id}','rejected')">Rechazar</button>
+                      <button type="button" class="compact" onclick="regenShot('${sh.shot_id}')" ${sh.status === 'locked' ? 'disabled' : ''}>Alternativa</button>
+                    </div>
+                    <div class="row">
+                      <select aria-label="Modo de toma" style="width:auto;min-height:36px;padding:4px 8px;font-size:12px;" onchange="setShotGenerationMode('${sh.shot_id}', this.value)" ${sh.status === 'locked' ? 'disabled' : ''}>
+                        <option value="new_shot" ${!isContinue ? 'selected' : ''}>Toma nueva (First Frame + Ref2VA)</option>
+                        <option value="continue_last_video" ${isContinue ? 'selected' : ''}>Continuacion (ultimo video)</option>
+                      </select>
+                      <button type="button" class="compact" onclick="openShotHistory('${sh.shot_id}')">Historial (v${sh.version})</button>
+                    </div>
+                  </div>
+                  <div class="shot-meta">
+                    <strong>Plano:</strong> ${sh.shot_size} · <strong>Angulo:</strong> ${sh.camera_angle} ·
+                    <strong>Camara:</strong> ${sh.camera_movement.type} (${escapeHtml(sh.camera_movement.motivation)}) ·
+                    <strong>Sujeto:</strong> ${escapeHtml(sh.subject_movement)} ·
+                    <strong>Biblia:</strong> v${sh.bible_version_compiled}
+                  </div>
+                  <div style="font-size:13px;margin-bottom:6px;"><strong>Proposito:</strong> ${escapeHtml(sh.dramatic_purpose)}</div>
+                  <div style="font-size:13px;margin-bottom:10px;"><strong>Visual:</strong> ${escapeHtml(sh.visual_description)}</div>
+
+                  ${hasMediaStage ? `
+                    <div class="shot-media-stage">
+                      ${sh.first_frame ? `
+                        <div class="media-slot">
+                          <div class="media-slot-head">
+                            <span>FIRST FRAME · <strong style="color:${ffStatus === 'approved' ? 'var(--ok)' : (ffStatus === 'rejected' ? 'var(--err)' : 'var(--warn)')};">${ffBadgeLbl}</strong></span>
+                            <span class="row" style="gap:4px;">
+                              <button type="button" class="compact" style="min-height:26px;padding:2px 8px;font-size:11px;${ffStatus === 'approved' ? 'background:var(--ok-soft);color:var(--ok-soft-text);border-color:var(--ok-border);' : ''}" onclick="setFirstFrameStatus('${sh.shot_id}','approved')" ${sh.status === 'locked' ? 'disabled' : ''}>Aprobar</button>
+                              <button type="button" class="compact" style="min-height:26px;padding:2px 8px;font-size:11px;${ffStatus === 'rejected' ? 'background:var(--err-soft);color:var(--err-soft-text);border-color:var(--err-border);' : ''}" onclick="setFirstFrameStatus('${sh.shot_id}','rejected')" ${sh.status === 'locked' ? 'disabled' : ''}>Desaprobar</button>
+                            </span>
+                          </div>
+                          <img src="/api/media?path=${encodeURIComponent(sh.first_frame)}" alt="First frame ${escapeHtml(sh.shot_id)}" />
+                        </div>
+                      ` : ""}
+                      ${sh.last_frame ? `
+                        <div class="media-slot">
+                          <div class="media-slot-head"><span>LAST FRAME</span><span>${escapeHtml(sh.shot_id)}</span></div>
+                          <img src="/api/media?path=${encodeURIComponent(sh.last_frame)}" alt="Last frame ${escapeHtml(sh.shot_id)}" />
+                        </div>
+                      ` : ""}
+                      ${vidPath ? `
+                        <div class="media-slot">
+                          <div class="media-slot-head">
+                            <span>VIDEO · <strong style="color:${vidStatus === 'approved' ? 'var(--ok)' : (vidStatus === 'rejected' ? 'var(--err)' : 'var(--warn)')};">${vidBadgeLbl}</strong></span>
+                            <span class="row" style="gap:4px;">
+                              <button type="button" class="compact" style="min-height:26px;padding:2px 7px;font-size:11px;${vidStatus === 'approved' ? 'background:var(--ok-soft);color:var(--ok-soft-text);border-color:var(--ok-border);' : ''}" onclick="setVideoStatus('${sh.shot_id}','approved')" ${sh.status === 'locked' ? 'disabled' : ''}>Aprobar</button>
+                              <button type="button" class="compact" style="min-height:26px;padding:2px 7px;font-size:11px;${vidStatus === 'rejected' ? 'background:var(--err-soft);color:var(--err-soft-text);border-color:var(--err-border);' : ''}" onclick="setVideoStatus('${sh.shot_id}','rejected')" ${sh.status === 'locked' ? 'disabled' : ''}>Desaprobar</button>
+                              <button type="button" class="compact" style="min-height:26px;padding:2px 7px;font-size:11px;" onclick="runSingleShotWan2gp('${sh.shot_id}', true)">Regenerar</button>
+                              <button type="button" class="compact" style="min-height:26px;padding:2px 7px;font-size:11px;" onclick="openMediaLightbox('/api/media?path=${encodeURIComponent(vidPath)}', '${escapeHtml(sh.shot_id)} (Video)', true)">Ampliar</button>
+                              <a href="/api/media?path=${encodeURIComponent(vidPath)}" target="_blank" rel="noopener" style="font-size:11px;">Abrir</a>
+                            </span>
+                          </div>
+                          <video controls preload="metadata" playsinline src="/api/media?path=${encodeURIComponent(vidPath)}"></video>
+                        </div>
+                      ` : ""}
+                    </div>
+                  ` : ""}
+
+                  ${inheritedRefs.length ? `
+                    <div style="margin:6px 0 10px;">
+                      <label>Referencias vinculadas (${inheritedRefs.length})</label>
+                      <div class="shot-thumbs">
+                        ${inheritedRefs.map(ra => `<div><img src="/api/media?path=${encodeURIComponent(ra.path)}" alt="${escapeHtml(ra.entity_id || ra.kind)}" /><div style="font-size:10px;color:var(--muted);">${escapeHtml(ra.entity_id || ra.kind)}</div></div>`).join("")}
+                      </div>
+                    </div>
+                  ` : ""}
+
+                  <label for="sound_${sh.shot_id}">Sonido ambiente / foley (EN, sin voces ni musica)</label>
+                  <input id="sound_${sh.shot_id}" value="${escapeHtml(sh.soundscape || "")}" placeholder="Ej. Soft wind through hallway, creaking wooden floor, faint clock ticking." style="margin-bottom:8px;" ${sh.status === 'locked' ? 'disabled' : ''} />
+                  <label for="prompt_${sh.shot_id}">Prompt base (${sh.video_prompt.language})</label>
+                  <textarea id="prompt_${sh.shot_id}" class="prompt-box" ${sh.status === 'locked' ? 'disabled' : ''}>${escapeHtml(sh.video_prompt.text)}</textarea>
+                  <details class="panel" data-disclosure-id="h3_${escapeHtml(sh.shot_id)}" style="margin-top:8px;">
+                    <summary style="font-size:12px;color:var(--accent-soft-text);display:flex;align-items:center;gap:6px;">
+                      ${ICON_CARET}
+                      Prompt final MiniMax H3 (EN)
+                      <span class="badge ${h3Chk.is_valid && !h3Chk.issues.length ? 'approved' : (h3Chk.is_valid ? 'stale' : 'rejected')}">
+                        ${h3Chk.is_valid && !h3Chk.issues.length ? 'H3 Check: OK' : `H3 Check: ${h3Chk.issues.length} aviso(s)`}
+                      </span>
+                    </summary>
+                    ${h3Chk.issues.length ? `<div style="font-size:11px;color:var(--err);margin-top:4px;">${h3Chk.issues.map(i => `[${escapeHtml(i.code)}] ${escapeHtml(i.message)}`).join(" · ")}</div>` : ""}
+                    <textarea id="h3prompt_${sh.shot_id}" class="prompt-box" readonly style="margin-top:6px;min-height:115px;background:var(--h3-bg);">${escapeHtml(h3Prompt)}</textarea>
+                  </details>
+                  <div class="row" style="margin-top:10px;">
+                    <button type="button" class="primary" onclick="copyTextById('h3prompt_${sh.shot_id}', '${sh.shot_id} (MiniMax H3)')">Copiar prompt H3</button>
+                    <button type="button" onclick="savePrompt('${sh.shot_id}')" ${sh.status === 'locked' ? 'disabled' : ''}>Guardar edicion</button>
+                    ${!isContinue ? `<button type="button" onclick="triggerShotUpload('${sh.shot_id}','first_frame')" ${sh.status === 'locked' ? 'disabled' : ''}>Subir First Frame</button>` : ""}
+                    ${!isContinue ? `<button type="button" onclick="regenerateSingleFirstFrame('${sh.shot_id}')" ${sh.status === 'locked' ? 'disabled' : ''}>${sh.first_frame ? 'Regenerar First Frame' : 'Generar First Frame'}</button>` : ""}
+                    <button type="button" onclick="runSingleShotWan2gp('${sh.shot_id}', ${vidPath ? 'true' : 'false'})">${vidPath ? 'Regenerar video (nueva semilla)' : 'Generar clip (Wan2GP)'}</button>
+                    ${(bibleOutdated || sh.status === 'stale') && sh.status !== 'locked'
+                      ? `<button type="button" class="primary" onclick="recompilePrompt('${sh.shot_id}')">Actualizar prompt H3 (biblia v${sceneBible ? sceneBible.version : 1})</button>`
+                      : ""}
+                  </div>
+                </div>
+              </details>
+            `;
+            }).join("")}
+          </div>
+        </details>
+      </div>
+    `;
+  }).join("") || `<div class="card"><p style="margin:0;color:var(--muted);">Todavia no hay tomas. Usa "Dirigir escena" en el Paso 1.</p></div>`;
+
+  const videoGalleryEntries = Object.entries(shotVideos);
+
+  main.innerHTML = `
+    <div class="card" style="padding:14px 18px;">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin:0;font-size:18px;">${escapeHtml(p.name)}</h2>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:2px;">
+            ${escapeHtml(p.project_id)} · ${escapeHtml(p.aspect_ratio)} · ${totalShots} tomas · ${allRefs.length} refs · ${totalVideos} videos
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="compact" onclick="selectStepTab('produccion')">Produccion Wan2GP</button>
+          <a href="/api/projects/${p.project_id}/export/json" target="_blank"><button type="button" class="compact">Proyecto JSON</button></a>
+          <a href="/api/projects/${p.project_id}/export/md" target="_blank"><button type="button" class="compact">Markdown</button></a>
+          <a href="/api/projects/${p.project_id}/export/csv" target="_blank"><button type="button" class="compact">CSV</button></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-tabs" role="tablist" aria-label="Pasos de produccion">
+      <button type="button" role="tab" class="step-tab ${currentStepTab === 'guion' ? 'active' : ''}" data-tab="guion" aria-selected="${currentStepTab === 'guion'}" onclick="selectStepTab('guion')">
+        1 · Guion y Direccion
+      </button>
+      <button type="button" role="tab" class="step-tab ${currentStepTab === 'biblia' ? 'active' : ''}" data-tab="biblia" aria-selected="${currentStepTab === 'biblia'}" onclick="selectStepTab('biblia')">
+        2 · Biblia y Refs <span class="tab-count">${allRefs.length}</span>
+      </button>
+      <button type="button" role="tab" class="step-tab ${currentStepTab === 'tomas' ? 'active' : ''}" data-tab="tomas" aria-selected="${currentStepTab === 'tomas'}" onclick="selectStepTab('tomas')">
+        3 · Tomas y Storyboard <span class="tab-count">${totalShots}</span>
+      </button>
+      <button type="button" role="tab" class="step-tab ${currentStepTab === 'produccion' ? 'active' : ''}" data-tab="produccion" aria-selected="${currentStepTab === 'produccion'}" onclick="selectStepTab('produccion')">
+        4 · Produccion Wan2GP <span class="tab-count">${totalVideos}</span>
+      </button>
+    </div>
+
+    <input id="hiddenAssetFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+
+    <!-- PASO 1: Guion, Preferencias y Direccion -->
+    <div id="pane_guion" class="step-pane ${currentStepTab === 'guion' ? 'active' : ''}" data-pane="guion" role="tabpanel">
+      <div class="card">
+        <label for="editSourceText">Texto fuente (editar marcara como stale las tomas afectadas sin borrarlas)</label>
+        <textarea id="editSourceText" style="min-height:140px;">${escapeHtml(p.source_text)}</textarea>
+        <div class="row" style="margin-top:8px;">
+          <button type="button" onclick="updateText()">Guardar texto fuente</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+        <div class="direct-grid">
+          <div>
+            <label for="providerSelect">Proveedor LLM</label>
+            <select id="providerSelect">
+              <option value="llamacpp" selected>llama.cpp (local)</option>
+              <option value="gemini">Gemini (cloud opcional)</option>
+            </select>
+          </div>
+          <div>
+            <label for="styleSelect">Enfoque / estilo</label>
+            <select id="styleSelect">
+              <option value="clasico" selected>Clasico</option>
+              <option value="contemplativo">Contemplativo</option>
+              <option value="dinamico">Dinamico</option>
+              <option value="subjetivo">Subjetivo</option>
+            </select>
+          </div>
+          <div class="row">
+            <button id="btnDirect" type="button" class="primary" onclick="directProject()">Dirigir escena</button>
+            <button id="btnProposal" type="button" onclick="createAlternativeProposal()">+ Alternativa</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <details class="panel" data-disclosure-id="prefs">
+          <summary style="display:flex;align-items:center;gap:6px;">${ICON_CARET} Preferencias explicitas del director (ritmo, camara, audio)</summary>
+          <div class="grid-2" style="margin-top:10px;">
+            <div>
+              <label for="prefPacing">Ritmo</label>
+              <select id="prefPacing">
+                <option value="lento" ${prefs.pacing === "lento" ? "selected" : ""}>Lento</option>
+                <option value="medio" ${prefs.pacing === "medio" ? "selected" : ""}>Medio</option>
+                <option value="dinamico" ${prefs.pacing === "dinamico" ? "selected" : ""}>Dinamico</option>
+              </select>
+            </div>
+            <div>
+              <label for="prefCamera">Movimientos de camara</label>
+              <select id="prefCamera">
+                <option value="contenido" ${prefs.camera_style === "contenido" ? "selected" : ""}>Contenido</option>
+                <option value="equilibrado" ${prefs.camera_style === "equilibrado" ? "selected" : ""}>Equilibrado</option>
+                <option value="expresivo" ${prefs.camera_style === "expresivo" ? "selected" : ""}>Expresivo</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label for="prefDetails">Planos detalle / insertos</label>
+            <select id="prefDetails">
+              <option value="minimos" ${prefs.detail_shots === "minimos" ? "selected" : ""}>Minimos</option>
+              <option value="narrativos" ${prefs.detail_shots === "narrativos" ? "selected" : ""}>Narrativos</option>
+              <option value="frecuentes" ${prefs.detail_shots === "frecuentes" ? "selected" : ""}>Frecuentes</option>
+            </select>
+          </div>
+          <div class="row" style="margin-top:10px;gap:14px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+              <input id="prefNoDialogue" type="checkbox" ${!prefs.allow_dialogue ? "checked" : ""} style="width:20px;min-height:20px;" />
+              Sin dialogos (solo visual)
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+              <input id="prefNoMusic" type="checkbox" ${!prefs.allow_music ? "checked" : ""} style="width:20px;min-height:20px;" />
+              Sin musica (solo sonido ambiente)
+            </label>
+          </div>
+          <div style="margin-top:8px;">
+            <label for="prefNotes">Notas explicitas (nunca se infieren automaticamente)</label>
+            <input id="prefNotes" value="${escapeHtml(prefs.custom_notes || "")}" placeholder="Ej. Evitar zooms, priorizar luz lateral y planos sostenidos" />
+          </div>
+          <div style="margin-top:10px;">
+            <button type="button" onclick="savePreferences()">Guardar preferencias</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <details class="panel" data-disclosure-id="proposals" ${proposals.length > 1 ? "open" : ""}>
+          <summary style="display:flex;align-items:center;gap:6px;">${ICON_CARET} Propuestas globales y comparador lado a lado (${proposals.length})</summary>
+          ${proposalsHtml}
+        </details>
+      </div>
+    </div>
+
+    <!-- PASO 2: Biblia de continuidad y Referencias visuales -->
+    <div id="pane_biblia" class="step-pane ${currentStepTab === 'biblia' ? 'active' : ''}" data-pane="biblia" role="tabpanel">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:15px;">Galeria de referencias (${allRefs.length})</h3>
+          <button type="button" class="compact primary" onclick="generateFlux3Assets(false)">Generar fichas pendientes (Flux 3 Klein)</button>
+        </div>
+        ${allRefs.length
+          ? `<div class="thumb-grid">${allRefs.map(r => `
+              <div class="thumb-card">
+                <img src="/api/media?path=${encodeURIComponent(r.path)}" alt="${escapeHtml(r.entity_id || r.kind)}" />
+                <div class="cap">
+                  <div><strong>${escapeHtml(r.entity_id || r.kind)}</strong> · ${escapeHtml(r.scene_id)}</div>
+                  ${r.entity_id ? `<button type="button" class="compact" style="margin-top:6px;width:100%;" onclick="regenerateSingleAsset('${escapeHtml(r.entity_id)}')">Regenerar (nueva semilla)</button>` : ""}
+                </div>
+              </div>
+            `).join("")}</div>`
+          : `<p style="font-size:12px;color:var(--muted);margin:0;">Sin imagenes de referencia vinculadas todavia. Genera las fichas con Flux 3 Klein 5.6B.</p>`
+        }
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15px;">Biblia de continuidad por escena</h3>
+        ${biblesHtml}
+      </div>
+    </div>
+
+    <!-- PASO 3: Storyboard y Tomas colapsables -->
+    <div id="pane_tomas" class="step-pane ${currentStepTab === 'tomas' ? 'active' : ''}" data-pane="tomas" role="tabpanel">
+      <div class="card" style="padding:12px 16px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row" style="gap:6px;">
+            <strong style="font-size:13px;">Storyboard</strong>
+            <span class="badge proposed">${totalShots} tomas</span>
+            <span class="badge ${totalVideos ? 'approved' : 'proposed'}">${totalVideos} videos</span>
+          </div>
+          <div class="row">
+            <button type="button" class="compact primary" onclick="generateFlux3FirstFrames(false, false)">Generar FF pendientes</button>
+            <button type="button" class="compact" onclick="generateFlux3FirstFrames(false, true)">Regenerar FF no aprobados</button>
+            <button type="button" class="compact" onclick="regenerateUnapprovedVideos()">Regenerar videos no aprobados</button>
+            <button type="button" class="compact" onclick="recompileAllPrompts()">Regenerar todos los prompts H3</button>
+            <button type="button" class="compact" onclick="toggleAllStoryboardShots(true)">Expandir todo</button>
+            <button type="button" class="compact" onclick="toggleAllStoryboardShots(false)">Colapsar todo</button>
+          </div>
+        </div>
+      </div>
+      ${beatsHtml}
+    </div>
+
+    <!-- PASO 4: Produccion Wan2GP y Videos generados -->
+    <div id="pane_produccion" class="step-pane ${currentStepTab === 'produccion' ? 'active' : ''}" data-pane="produccion" role="tabpanel">
+      <div class="card">
+        <h3 style="margin:0 0 10px;font-size:15px;">Pipeline de generacion Wan2GP</h3>
+        <div class="row">
+          <button type="button" onclick="generateFlux3Assets(false)">1. Fichas Assets (Flux 3 Klein)</button>
+          <button type="button" onclick="generateFlux3FirstFrames(false, false)">2. First Frames pendientes</button>
+          <button type="button" onclick="generateFlux3FirstFrames(false, true)">2b. Regenerar FF no aprobados</button>
+          <button type="button" onclick="recompileAllPrompts()">Regenerar prompts H3</button>
+          <button type="button" class="primary" onclick="openWan2gpDialog()">3. Generar Video H3 / queue.zip</button>
+          <button type="button" onclick="regenerateUnapprovedVideos()">3b. Regenerar videos no aprobados</button>
+          <button type="button" onclick="cancelWan2gp()">Cancelar Wan2GP activo</button>
+        </div>
+      </div>
+
+      ${videoGalleryEntries.length ? `
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;">Videos generados (${videoGalleryEntries.length})</h3>
+          <div class="shot-media-stage">
+            ${videoGalleryEntries.map(([sid, vp]) => {
+              const matchedShot = (data.beats || []).flatMap(b => b.shots || []).find(s => s.shot_id === sid);
+              const vs = matchedShot?.video_status || "pending";
+              return `
+              <div class="media-slot">
+                <div class="media-slot-head">
+                  <span>${escapeHtml(sid)} · <strong style="color:${vs === 'approved' ? 'var(--ok)' : (vs === 'rejected' ? 'var(--err)' : 'var(--warn)')};">${vs === 'approved' ? 'OK' : (vs === 'rejected' ? 'MALO' : 'PEND')}</strong></span>
+                  <span class="row" style="gap:4px;">
+                    <button type="button" class="compact" style="min-height:26px;padding:2px 7px;font-size:11px;${vs === 'approved' ? 'background:var(--ok-soft);color:var(--ok-soft-text);border-color:var(--ok-border);' : ''}" onclick="setVideoStatus('${escapeHtml(sid)}','approved')">Aprobar</button>
+                    <button type="button" class="compact" style="min-height:26px;padding:2px 7px;font-size:11px;${vs === 'rejected' ? 'background:var(--err-soft);color:var(--err-soft-text);border-color:var(--err-border);' : ''}" onclick="setVideoStatus('${escapeHtml(sid)}','rejected')">Desaprobar</button>
+                    <button type="button" class="compact" style="min-height:26px;padding:2px 7px;font-size:11px;" onclick="runSingleShotWan2gp('${escapeHtml(sid)}', true)">Regenerar</button>
+                    <button type="button" class="compact" style="min-height:26px;padding:2px 7px;font-size:11px;" onclick="openMediaLightbox('/api/media?path=${encodeURIComponent(vp)}', '${escapeHtml(sid)} (Video)', true)">Ampliar</button>
+                    <a href="/api/media?path=${encodeURIComponent(vp)}" target="_blank" rel="noopener" style="font-size:11px;">Abrir</a>
+                  </span>
+                </div>
+                <video controls preload="metadata" playsinline src="/api/media?path=${encodeURIComponent(vp)}"></video>
+              </div>
+            `;
+            }).join("")}
+          </div>
+        </div>
+      ` : ""}
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:15px;">Historial de trabajos Wan2GP (${(data.wan2gp_jobs || []).length})</h3>
+        ${(data.wan2gp_jobs || []).length
+          ? (data.wan2gp_jobs || []).map(j => `
+            <div style="border-top:1px solid var(--border);padding:10px 0;font-size:12px;">
+              <div class="row" style="justify-content:space-between;">
+                <div><strong>${escapeHtml(j.job_id)}</strong> · toma <code>${escapeHtml(j.shot_id)}</code> · ${escapeHtml(j.mode)} ${escapeHtml(j.resolution)} ${j.dry_run ? "(dry-run)" : ""}</div>
+                <span class="badge ${j.status === 'completed' ? 'approved' : (j.status === 'error' ? 'rejected' : 'stale')}">${escapeHtml(j.status)}</span>
+              </div>
+              <div style="color:var(--muted);margin-top:4px;">Salida: <code>${escapeHtml(j.output_dir)}</code> · Archivos: ${j.result_files.length}</div>
+              ${j.error_message ? `<div style="color:var(--err);margin-top:4px;">${escapeHtml(j.error_message)}</div>` : ""}
+            </div>
+          `).join("")
+          : `<p style="font-size:12px;color:var(--muted);margin:6px 0 0;">Sin ejecuciones de Wan2GP todavia.</p>`
+        }
+      </div>
+    </div>
+  `;
+
+  if (sameProject && savedDisclosureState.size) {
+    document.querySelectorAll("#mainArea details[data-disclosure-id]").forEach(el => {
+      const id = el.dataset.disclosureId;
+      if (savedDisclosureState.has(id)) {
+        el.open = savedDisclosureState.get(id);
+      }
+    });
+    window.scrollTo(0, savedScrollY);
+  }
+
+  if (proposals.length) renderComparison();
+}
+
+function renderComparison() {
+  const container = document.getElementById("compareContainer");
+  if (!container || !currentProjectData) return;
+  const props = currentProjectData.proposals || [];
+  const idA = document.getElementById("compareA")?.value;
+  const idB = document.getElementById("compareB")?.value;
+  const pA = props.find(x => x.proposal_id === idA);
+  const pB = props.find(x => x.proposal_id === idB);
+
+  const renderCol = (pr) => {
+    if (!pr) return `<div class="compare-col"><p style="color:var(--muted);font-size:12px;">Sin seleccion.</p></div>`;
+    const shots = pr.beats.flatMap(b => b.shots);
+    return `
+      <div class="compare-col">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <strong style="font-size:13px;">${escapeHtml(pr.label)}</strong>
+            <span class="badge ${pr.is_active ? "approved" : "proposed"}">${pr.is_active ? "activa" : pr.style}</span>
+          </div>
+          ${pr.is_active ? "" : `<button type="button" class="compact primary" onclick="activateProposal('${pr.proposal_id}')">Activar (respeta locked)</button>`}
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${shots.length} tomas · ${shots.reduce((a, s) => a + s.clip_duration_target_seconds, 0).toFixed(1)}s totales</div>
+        ${shots.map(sh => `
+          <div style="border-top:1px solid var(--border);padding:8px 0;font-size:12px;">
+            <div><strong>${sh.order}. ${escapeHtml(sh.shot_id)}</strong> · ${sh.shot_size} / ${sh.camera_angle} · ${sh.camera_movement.type} (${sh.clip_duration_target_seconds}s)</div>
+            <div style="color:var(--muted);margin-top:2px;">${escapeHtml(sh.dramatic_purpose)}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  };
+  container.innerHTML = renderCol(pA) + renderCol(pB);
+}
+
+async function savePreferences() {
+  const payload = {
+    pacing: document.getElementById("prefPacing").value,
+    camera_style: document.getElementById("prefCamera").value,
+    detail_shots: document.getElementById("prefDetails").value,
+    allow_dialogue: !document.getElementById("prefNoDialogue").checked,
+    allow_music: !document.getElementById("prefNoMusic").checked,
+    custom_notes: document.getElementById("prefNotes").value.trim(),
+  };
+  await api(`/api/projects/${currentProjectId}/preferences`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  notify("Preferencias explicitas guardadas.");
+}
+
+async function saveBible(sceneId) {
+  const b = (currentProjectData?.bibles || []).find(x => x.scene_id === sceneId);
+  if (!b) return;
+  const entities = b.entities.map((e, i) => ({
+    ...e,
+    canonical_description: (document.getElementById(`bible_ent_${sceneId}_${i}`)?.value || e.canonical_description).trim(),
+    retention_mode: document.getElementById(`bible_ret_${sceneId}_${i}`)?.value || e.retention_mode || "fully_preserved",
+  }));
+  const payload = {
+    entities,
+    time_and_lighting: document.getElementById(`bible_light_${sceneId}`)?.value.trim() || "",
+    blocking: document.getElementById(`bible_block_${sceneId}`)?.value.trim() || "",
+    cinematic_continuity: document.getElementById(`bible_cont_${sceneId}`)?.value.trim() || "",
+  };
+  const res = await api(`/api/projects/${currentProjectId}/bibles/${sceneId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  await selectProject(currentProjectId);
+  const lockMsg = res.locked_conflicts.length ? ` · ${res.locked_conflicts.length} bloqueada(s) sin tocar` : "";
+  notify(`Biblia v${res.bible.version} guardada (${res.marked_stale.length} tomas marcadas stale${lockMsg}).`);
+}
+
+async function copyTextById(elId, label) {
+  const txt = document.getElementById(elId)?.value || "";
+  try {
+    await navigator.clipboard.writeText(txt);
+    notify(`Prompt de ${label} copiado.`);
+  } catch {
+    notify("No se pudo acceder al portapapeles en HTTP LAN; selecciona y copia manualmente.", "error");
+  }
+}
+
+async function setShotGenerationMode(shotId, generation_mode) {
+  await api(`/api/projects/${currentProjectId}/shots/${shotId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ generation_mode }),
+  });
+  await selectProject(currentProjectId);
+  notify(`${shotId} -> ${generation_mode === "continue_last_video" ? "Continuar ultimo video" : "Toma nueva"}.`);
+}
+
+async function setFirstFrameStatus(shotId, first_frame_status) {
+  try {
+    await api(`/api/projects/${currentProjectId}/shots/${shotId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ first_frame_status }),
+    });
+    await selectProject(currentProjectId);
+    notify(`${shotId}: First Frame ${first_frame_status === "approved" ? "aprobado" : "desaprobado"}.`);
+  } catch (err) {
+    notify("Error al actualizar First Frame: " + err.message, "error");
+  }
+}
+
+async function generateFlux3FirstFrames(dryRun, onlyUnapproved = false) {
+  showActivity({
+    title: onlyUnapproved
+      ? "Flux 3 Klein — Regenerar First Frames no aprobados"
+      : `Paso 2 — Flux 3 Klein First Frames ${dryRun ? "(Dry-Run)" : ""}`,
+    message: onlyUnapproved
+      ? "Liberando VRAM del LLM y regenerando con nuevas semillas todos los first frames sin aprobar..."
+      : "Liberando VRAM del LLM y generando first frames solo para tomas nuevas pendientes...",
+    percent: 5,
+    elapsed: 0,
+  });
+  try {
+    const job = await api(`/api/projects/${currentProjectId}/wan2gp/generate-first-frames`, {
+      method: "POST",
+      body: JSON.stringify({ dry_run: !!dryRun, only_unapproved: !!onlyUnapproved, release_llm_gpu: true }),
+    });
+    await refreshLlamaStatus();
+    trackJob(job.job_id, "wan2gp");
+  } catch (err) {
+    showActivity({ title: "Error Paso 2 (First Frames)", message: err.message, isError: true });
+    notify("Error First Frames: " + err.message, "error");
+  }
+}
+
+async function recompileAllPrompts() {
+  const { provider, url, model } = getProviderParams();
+  const localReady = provider === "llamacpp" && (llamaRuntime.state === "running" || llamaRuntime.state === "external_running");
+  let use_llm = localReady;
+  let confirm_external = false;
+  if (provider === "gemini") {
+    confirm_external = await askGeminiConsent("regenerar todos los prompts H3 en ingles");
+    use_llm = confirm_external;
+  }
+  showActivity({
+    title: `Regenerando todos los prompts H3 (${use_llm ? provider : "determinista"})`,
+    message: "Actualizando prompts en ingles con la biblia y reglas de coherencia espacial vigentes...",
+    percent: 5,
+    elapsed: 0,
+  });
+  try {
+    const job = await api(`/api/projects/${currentProjectId}/recompile-all-prompts`, {
+      method: "POST",
+      body: JSON.stringify({ use_llm, provider, url, model, confirm_external }),
+    });
+    trackJob(job.job_id, "direct");
+  } catch (err) {
+    showActivity({ title: "Error al regenerar prompts H3", message: err.message, isError: true });
+    notify("Error al regenerar prompts H3: " + err.message, "error");
+  }
+}
+
+async function recompilePrompt(shotId) {
+  const { provider, url, model } = getProviderParams();
+  const localReady = provider === "llamacpp" && (llamaRuntime.state === "running" || llamaRuntime.state === "external_running");
+  let use_llm = localReady;
+  let confirm_external = false;
+  if (provider === "gemini") {
+    confirm_external = await askGeminiConsent(`recompilar el prompt de ${shotId} en ingles`);
+    use_llm = confirm_external;
+  }
+  await api(`/api/projects/${currentProjectId}/shots/${shotId}/recompile-prompt`, {
+    method: "POST",
+    body: JSON.stringify({ use_llm, provider, url, model, confirm_external }),
+  });
+  await selectProject(currentProjectId);
+  notify(`Prompt de ${shotId} actualizado en ingles (formato MiniMax H3).`);
+}
+
+function openWan2gpDialog() {
+  const dialog = document.getElementById("wan2gpDialog");
+  const prefs = currentProjectData?.preferences || { allow_dialogue: false, allow_music: false };
+  const modelSel = document.getElementById("wgpModel");
+  try {
+    const savedModel = localStorage.getItem("dv_wgp_model");
+    if (savedModel && modelSel && [...modelSel.options].some(o => o.value === savedModel)) {
+      modelSel.value = savedModel;
+    }
+  } catch (_) {}
+  document.getElementById("wgpNoDialogue").checked = !prefs.allow_dialogue;
+  document.getElementById("wgpNoMusic").checked = !prefs.allow_music;
+  const onClose = async () => {
+    const action = dialog.returnValue;
+    dialog.returnValue = "";
+    dialog.removeEventListener("close", onClose);
+    if (!currentProjectId || !action || action === "cancel") return;
+
+    const chosenModel = document.getElementById("wgpModel").value;
+    try { localStorage.setItem("dv_wgp_model", chosenModel); } catch (_) {}
+
+    const opts = {
+      model_type: chosenModel,
+      mode: document.getElementById("wgpMode").value,
+      resolution: document.getElementById("wgpRes").value,
+      include_assets: document.getElementById("wgpAssets").checked,
+      include_first_frames: document.getElementById("wgpFirstFrames").checked,
+      continue_subsequent: document.getElementById("wgpContinueSub").checked,
+      allow_dialogue: !document.getElementById("wgpNoDialogue").checked,
+      allow_music: !document.getElementById("wgpNoMusic").checked,
+      skip_existing_videos: document.getElementById("wgpSkipExisting").checked,
+    };
+
+    if (action === "export") {
+      const params = new URLSearchParams(Object.fromEntries(Object.entries(opts).map(([k, v]) => [k, String(v)])));
+      window.open(`/api/projects/${currentProjectId}/export-wan2gp-zip?${params.toString()}`, "_blank");
+      notify("Cola queue.zip (con imagenes) descargada para Wan2GP.");
+      return;
+    }
+
+    const dry_run = action === "dry_run";
+    showActivity({
+      title: `Wan2GP ${dry_run ? "Dry-Run" : "Generacion"} (${opts.resolution})`,
+      message: "Preparando cola y turno de GPU...",
+      percent: 5,
+      elapsed: 0,
+    });
+    try {
+      const job = await api(`/api/projects/${currentProjectId}/wan2gp/run`, {
+        method: "POST",
+        body: JSON.stringify({ ...opts, dry_run, release_llm_gpu: true }),
+      });
+      await refreshLlamaStatus();
+      trackJob(job.job_id, "wan2gp");
+    } catch (err) {
+      showActivity({ title: "Error al iniciar Wan2GP", message: err.message, isError: true });
+      notify("Error Wan2GP: " + err.message, "error");
+    }
+  };
+  dialog.addEventListener("close", onClose);
+  dialog.showModal();
+}
+
+async function _syncDirtyBibles(onlyEntityId = null) {
+  const bibles = currentProjectData?.bibles || [];
+  let savedAny = false;
+  for (const b of bibles) {
+    if (onlyEntityId && !b.entities.some(e => e.id === onlyEntityId)) continue;
+    const lightEl = document.getElementById(`bible_light_${b.scene_id}`);
+    const blockEl = document.getElementById(`bible_block_${b.scene_id}`);
+    const contEl = document.getElementById(`bible_cont_${b.scene_id}`);
+    if (!lightEl && !b.entities.some((_, i) => document.getElementById(`bible_ent_${b.scene_id}_${i}`))) {
+      continue;
+    }
+    let dirty = false;
+    const entities = b.entities.map((e, i) => {
+      const descEl = document.getElementById(`bible_ent_${b.scene_id}_${i}`);
+      const retEl = document.getElementById(`bible_ret_${b.scene_id}_${i}`);
+      const nextDesc = descEl ? descEl.value.trim() : e.canonical_description;
+      const nextRet = retEl ? retEl.value : (e.retention_mode || "fully_preserved");
+      if (nextDesc !== (e.canonical_description || "").trim() || nextRet !== (e.retention_mode || "fully_preserved")) {
+        dirty = true;
+      }
+      return { ...e, canonical_description: nextDesc, retention_mode: nextRet };
+    });
+    const nextLight = lightEl ? lightEl.value.trim() : (b.time_and_lighting || "");
+    const nextBlock = blockEl ? blockEl.value.trim() : (b.blocking || "");
+    const nextCont = contEl ? contEl.value.trim() : (b.cinematic_continuity || "");
+    if (
+      nextLight !== (b.time_and_lighting || "").trim() ||
+      nextBlock !== (b.blocking || "").trim() ||
+      nextCont !== (b.cinematic_continuity || "").trim()
+    ) {
+      dirty = true;
+    }
+    if (dirty) {
+      const res = await api(`/api/projects/${currentProjectId}/bibles/${b.scene_id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          entities,
+          time_and_lighting: nextLight,
+          blocking: nextBlock,
+          cinematic_continuity: nextCont,
+        }),
+      });
+      Object.assign(b, res.bible);
+      savedAny = true;
+    }
+  }
+  return savedAny;
+}
+
+async function _syncDirtyShot(shotId) {
+  const promptEl = document.getElementById(`prompt_${shotId}`);
+  const soundEl = document.getElementById(`sound_${shotId}`);
+  if (!promptEl && !soundEl) return false;
+  const allShots = (currentProjectData?.beats || []).flatMap(b => b.shots || []);
+  const sh = allShots.find(s => s.shot_id === shotId);
+  if (!sh || sh.status === "locked") return false;
+  const nextPrompt = promptEl ? promptEl.value.trim() : (sh.video_prompt?.text || "");
+  const nextSound = soundEl ? soundEl.value.trim() : (sh.soundscape || "");
+  if (nextPrompt === (sh.video_prompt?.text || "").trim() && nextSound === (sh.soundscape || "").trim()) {
+    return false;
+  }
+  await api(`/api/projects/${currentProjectId}/shots/${shotId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ video_prompt_text: nextPrompt, soundscape: nextSound }),
+  });
+  sh.video_prompt.text = nextPrompt;
+  sh.soundscape = nextSound;
+  return true;
+}
+
+async function setVideoStatus(shotId, video_status) {
+  try {
+    await api(`/api/projects/${currentProjectId}/shots/${shotId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ video_status }),
+    });
+    await selectProject(currentProjectId);
+    notify(`${shotId}: Video ${video_status === "approved" ? "aprobado" : "desaprobado"}.`);
+  } catch (err) {
+    notify("Error al actualizar estado de video: " + err.message, "error");
+  }
+}
+
+async function regenerateUnapprovedVideos() {
+  const prefs = currentProjectData?.preferences || { allow_dialogue: false, allow_music: false };
+  let chosenModel = "minimax_h3_singularity_v2";
+  try { chosenModel = localStorage.getItem("dv_wgp_model") || chosenModel; } catch (_) {}
+  showActivity({
+    title: `Wan2GP — Regenerar videos no aprobados (${chosenModel})`,
+    message: "Liberando VRAM del LLM y regenerando con nuevas semillas todas las tomas sin video aprobado...",
+    percent: 5,
+    elapsed: 0,
+  });
+  try {
+    const job = await api(`/api/projects/${currentProjectId}/wan2gp/run`, {
+      method: "POST",
+      body: JSON.stringify({
+        model_type: chosenModel,
+        mode: "ref2va",
+        resolution: "832x480",
+        include_assets: false,
+        include_first_frames: false,
+        allow_dialogue: !!prefs.allow_dialogue,
+        allow_music: !!prefs.allow_music,
+        only_unapproved_videos: true,
+        skip_existing_videos: false,
+        new_seed: true,
+        dry_run: false,
+        release_llm_gpu: true,
+      }),
+    });
+    await refreshLlamaStatus();
+    trackJob(job.job_id, "wan2gp");
+  } catch (err) {
+    showActivity({ title: "Error al regenerar videos", message: err.message, isError: true });
+    notify("Error al regenerar videos: " + err.message, "error");
+  }
+}
+
+async function runSingleShotWan2gp(shotId, newSeed = false) {
+  const prefs = currentProjectData?.preferences || { allow_dialogue: false, allow_music: false };
+  let chosenModel = "minimax_h3_singularity_v2";
+  try { chosenModel = localStorage.getItem("dv_wgp_model") || chosenModel; } catch (_) {}
+  showActivity({
+    title: `Wan2GP — ${newSeed ? "Regenerar" : "Generar"} toma ${shotId} (480p)`,
+    message: "Guardando cambios pendientes, liberando VRAM del LLM y lanzando Wan2GP...",
+    percent: 5,
+    elapsed: 0,
+  });
+  try {
+    await _syncDirtyShot(shotId);
+    const job = await api(`/api/projects/${currentProjectId}/wan2gp/run`, {
+      method: "POST",
+      body: JSON.stringify({
+        shot_id: shotId,
+        model_type: chosenModel,
+        mode: "ref2va",
+        resolution: "832x480",
+        include_assets: false,
+        include_first_frames: false,
+        allow_dialogue: !!prefs.allow_dialogue,
+        allow_music: !!prefs.allow_music,
+        new_seed: !!newSeed,
+        dry_run: false,
+        release_llm_gpu: true,
+      }),
+    });
+    await refreshLlamaStatus();
+    trackJob(job.job_id, "wan2gp");
+  } catch (err) {
+    showActivity({ title: `Error Wan2GP (${shotId})`, message: err.message, isError: true });
+    notify("Error Wan2GP: " + err.message, "error");
+  }
+}
+
+async function cancelWan2gp() {
+  const res = await api("/api/wan2gp/cancel", { method: "POST" });
+  notify(res.cancelled ? "Ejecucion de Wan2GP cancelada." : "No habia ninguna ejecucion de Wan2GP activa.");
+}
+
+async function generateFlux3Assets(dryRun, entityId = null) {
+  showActivity({
+    title: entityId
+      ? `Flux 3 Klein — Regenerar ficha ${entityId} (nueva semilla)`
+      : `Flux 3 Klein 5.6B ${dryRun ? "(Dry-Run)" : "(Fichas de assets)"}`,
+    message: "Guardando cambios de biblia, liberando VRAM del LLM y generando ficha(s)...",
+    percent: 5,
+    elapsed: 0,
+  });
+  try {
+    await _syncDirtyBibles(entityId);
+    const job = await api(`/api/projects/${currentProjectId}/wan2gp/generate-assets`, {
+      method: "POST",
+      body: JSON.stringify({ entity_id: entityId, dry_run: !!dryRun, release_llm_gpu: true }),
+    });
+    await refreshLlamaStatus();
+    trackJob(job.job_id, "wan2gp");
+  } catch (err) {
+    showActivity({ title: "Error Flux 3 Klein", message: err.message, isError: true });
+    notify("Error Flux 3 Klein: " + err.message, "error");
+  }
+}
+
+function regenerateSingleAsset(entityId) {
+  return generateFlux3Assets(false, entityId);
+}
+
+async function regenerateSingleFirstFrame(shotId) {
+  showActivity({
+    title: `Flux 3 Klein — Regenerar First Frame ${shotId} (nueva semilla)`,
+    message: "Guardando edicion de la toma, liberando VRAM del LLM y generando nuevo first frame...",
+    percent: 5,
+    elapsed: 0,
+  });
+  try {
+    await _syncDirtyShot(shotId);
+    const job = await api(`/api/projects/${currentProjectId}/wan2gp/generate-first-frames`, {
+      method: "POST",
+      body: JSON.stringify({ shot_id: shotId, dry_run: false, release_llm_gpu: true }),
+    });
+    await refreshLlamaStatus();
+    trackJob(job.job_id, "wan2gp");
+  } catch (err) {
+    showActivity({ title: `Error First Frame (${shotId})`, message: err.message, isError: true });
+    notify("Error First Frame: " + err.message, "error");
+  }
+}
+
+function triggerShotUpload(shotId, slot) {
+  const inp = document.getElementById("hiddenAssetFile");
+  inp.value = "";
+  inp.onchange = async () => {
+    const file = inp.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        await api(`/api/projects/${currentProjectId}/assets/upload`, {
+          method: "POST",
+          body: JSON.stringify({
+            filename: file.name,
+            data_base64: String(reader.result || ""),
+            shot_id: shotId,
+            slot,
+          }),
+        });
+        await selectProject(currentProjectId);
+        notify(`Imagen vinculada a ${shotId} (${slot}).`);
+      } catch (err) {
+        notify("Error al subir imagen: " + err.message, "error");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
+}
+
+function getProviderParams() {
+  const provider = document.getElementById("providerSelect").value;
+  if (provider === "gemini") {
+    return { provider, url: llamaRuntime.url, model: "gemini-3.8-flash" };
+  }
+  return { provider, url: llamaRuntime.url, model: llamaRuntime.model || "local-model" };
+}
+
+function ensureLocalMotorReady(provider) {
+  if (provider === "llamacpp" && llamaRuntime.state !== "running" && llamaRuntime.state !== "external_running") {
+    notify("Inicia primero un modelo en la barra 'Motor' arriba (o cambia a Gemini).", "error");
+    return false;
+  }
+  return true;
+}
+
+async function createAlternativeProposal() {
+  const { provider, url, model } = getProviderParams();
+  if (!ensureLocalMotorReady(provider)) return;
+  const style = document.getElementById("styleSelect").value;
+  let confirm_external = false;
+  if (provider === "gemini") {
+    confirm_external = await askGeminiConsent(`propuesta alternativa (${style}) del proyecto`);
+    if (!confirm_external) return;
+  }
+  showActivity({
+    title: `Generando propuesta alternativa (${style})`,
+    message: "Enviando solicitud al servidor...",
+    percent: 3,
+    elapsed: 0,
+  });
+  setActionButtonsBusy(true, "proposal");
+  try {
+    const job = await api(`/api/projects/${currentProjectId}/proposals-job`, {
+      method: "POST",
+      body: JSON.stringify({ style, provider, url, model, confirm_external }),
+    });
+    trackJob(job.job_id, "proposal");
+  } catch (err) {
+    setActionButtonsBusy(false);
+    showActivity({ title: "Error al generar propuesta", message: err.message, isError: true });
+    notify("Error al generar propuesta: " + err.message, "error");
+  }
+}
+
+async function activateProposal(proposalId) {
+  await api(`/api/projects/${currentProjectId}/proposals/${proposalId}/activate`, { method: "POST" });
+  await selectProject(currentProjectId);
+  notify("Propuesta activada (tomas bloqueadas respetadas).");
+}
+
+async function openShotHistory(shotId) {
+  const hist = await api(`/api/projects/${currentProjectId}/shots/${shotId}/history`);
+  const dialog = document.getElementById("historyDialog");
+  document.getElementById("historyTitle").textContent = `Historial de ${shotId} (${hist.length} versiones)`;
+  const list = document.getElementById("historyList");
+  list.innerHTML = hist.map((sh, idx) => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;">
+      <div class="row" style="justify-content:space-between;">
+        <div><strong>v${sh.version}</strong> ${idx === 0 ? '<span class="badge approved">actual</span>' : ''} <span class="badge ${sh.status}">${sh.status}</span></div>
+        ${idx === 0 ? "" : `<button type="button" class="compact" onclick="restoreShotVersion('${shotId}', ${sh.version})">Restaurar v${sh.version}</button>`}
+      </div>
+      <div style="color:var(--muted);margin:4px 0;">${sh.shot_size} · ${sh.camera_angle} · ${sh.camera_movement.type} (${sh.clip_duration_target_seconds}s)</div>
+      <div style="margin-bottom:4px;">${escapeHtml(sh.visual_description)}</div>
+      <div style="font-family:monospace;background:var(--surface-code);padding:6px;border-radius:6px;">${escapeHtml(sh.video_prompt.text)}</div>
+    </div>
+  `).join("");
+  dialog.showModal();
+}
+
+async function restoreShotVersion(shotId, version) {
+  const dialog = document.getElementById("historyDialog");
+  try {
+    await api(`/api/projects/${currentProjectId}/shots/${shotId}/restore/${version}`, { method: "POST" });
+    dialog.close("");
+    await selectProject(currentProjectId);
+    notify(`${shotId} restaurada desde v${version}.`);
+  } catch (err) {
+    dialog.close("");
+    notify("No se pudo restaurar: " + err.message, "error");
+  }
+}
+
+async function updateText() {
+  const source_text = document.getElementById("editSourceText").value;
+  const res = await api(`/api/projects/${currentProjectId}/text`, {
+    method: "PUT",
+    body: JSON.stringify({ source_text }),
+  });
+  await selectProject(currentProjectId);
+  notify(`Texto actualizado. Tomas marcadas como stale: ${res.marked_stale.length}`);
+}
+
+async function directProject() {
+  const { provider, url, model } = getProviderParams();
+  if (!ensureLocalMotorReady(provider)) return;
+  const direction_style = document.getElementById("styleSelect").value;
+  let confirm_external = false;
+  if (provider === "gemini") {
+    confirm_external = await askGeminiConsent("el texto del proyecto");
+    if (!confirm_external) return;
+  }
+  showActivity({
+    title: `Dirigiendo escena (${provider} · ${direction_style})`,
+    message: "Enviando solicitud al servidor...",
+    percent: 3,
+    elapsed: 0,
+  });
+  setActionButtonsBusy(true, "direct");
+  try {
+    const job = await api(`/api/projects/${currentProjectId}/direct-job`, {
+      method: "POST",
+      body: JSON.stringify({ provider, direction_style, url, model, confirm_external }),
+    });
+    trackJob(job.job_id, "direct");
+  } catch (err) {
+    setActionButtonsBusy(false);
+    showActivity({ title: "Error al iniciar direccion", message: err.message, isError: true });
+    notify("Error al dirigir: " + err.message, "error");
+  }
+}
+
+async function setShotStatus(shotId, status) {
+  await api(`/api/projects/${currentProjectId}/shots/${shotId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+  await selectProject(currentProjectId);
+  notify(`Toma ${shotId} -> ${status}`);
+}
+
+async function savePrompt(shotId) {
+  const text = document.getElementById(`prompt_${shotId}`).value;
+  const soundscape = document.getElementById(`sound_${shotId}`)?.value ?? null;
+  await api(`/api/projects/${currentProjectId}/shots/${shotId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ video_prompt_text: text, soundscape }),
+  });
+  await selectProject(currentProjectId);
+  notify(`Nueva version guardada para ${shotId}.`);
+}
+
+async function regenShot(shotId) {
+  const instruction = await askRegenInstruction(shotId);
+  if (!instruction) return;
+  const { provider, url, model } = getProviderParams();
+  if (!ensureLocalMotorReady(provider)) return;
+  let confirm_external = false;
+  if (provider === "gemini") {
+    confirm_external = await askGeminiConsent(`la toma ${shotId}`);
+    if (!confirm_external) return;
+  }
+  showActivity({
+    title: `Regenerando ${shotId}`,
+    message: "Enviando solicitud al servidor...",
+    percent: 10,
+    elapsed: 0,
+  });
+  try {
+    const job = await api(`/api/projects/${currentProjectId}/shots/${shotId}/regen-job`, {
+      method: "POST",
+      body: JSON.stringify({ instruction, provider, url, model, confirm_external }),
+    });
+    trackJob(job.job_id, "regen");
+  } catch (err) {
+    showActivity({ title: `Error al regenerar ${shotId}`, message: err.message, isError: true });
+    notify("Error al regenerar: " + err.message, "error");
+  }
+}
+
+loadLlamaProfiles();
+refreshLlamaStatus();
+loadProjects();
+</script>
+</body>
+</html>
